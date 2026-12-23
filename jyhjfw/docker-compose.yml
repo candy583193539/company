@@ -1,0 +1,15 @@
+services:
+  jyhjfw:
+    build: .
+    container_name: jyhjfw-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8082:8082"
+    environment:
+      - PORT=8082
+      - SITE_URL=https://www.jyhjfw.com
+      - ADMIN_PATH=/admin
+      - SECURE_COOKIE=false
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads

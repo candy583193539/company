@@ -1,0 +1,50 @@
+{{define "admin_content"}}
+<div class="panel">
+  <div class="panel-head">
+    <h2>导航栏目与单页列表</h2>
+    <a class="btn btn-primary btn-sm" href="{{adminPath}}/categories/new">+ 新增栏目</a>
+  </div>
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th width="60">排序</th>
+        <th>栏目名称</th>
+        <th>URL Slug</th>
+        <th>类型</th>
+        <th>内容数</th>
+        <th>显示状态</th>
+        <th width="160">操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Categories}}
+      <tr>
+        <td>{{.SortOrder}}</td>
+        <td>
+          {{if gt .ParentID 0}}<span style="color:var(--muted);margin-left:14px;">└ </span>{{end}}
+          <strong>{{.Name}}</strong>
+          {{if eq .ModelType "external"}}<div style="font-size:12px;color:var(--muted);">{{.ExternalURL}}</div>{{end}}
+        </td>
+        <td><code>/{{.Slug}}</code></td>
+        <td>
+          {{if eq .ModelType "single"}}<span class="pill pill-muted">单页介绍</span>
+          {{else if eq .ModelType "gallery"}}<span class="pill pill-ok">产品/服务图集</span>
+          {{else if eq .ModelType "honors"}}<span class="pill pill-warn">资质证书</span>
+          {{else if eq .ModelType "external"}}<span class="pill pill-muted">外部链接</span>
+          {{else}}<span class="pill pill-ok">文章列表</span>{{end}}
+        </td>
+        <td>{{.ArticleCount}}</td>
+        <td>{{if .IsVisible}}<span class="pill pill-ok">显示</span>{{else}}<span class="pill pill-muted">隐藏</span>{{end}}</td>
+        <td style="display:flex;gap:6px;">
+          <a class="btn btn-outline btn-sm" href="{{adminPath}}/categories/edit/{{.ID}}">编辑</a>
+          <form method="post" action="{{adminPath}}/categories/delete/{{.ID}}" style="display:inline;" onsubmit="return confirm('确认删除此栏目吗？');">
+            <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+            <button type="submit" class="btn btn-danger btn-sm">删除</button>
+          </form>
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{end}}

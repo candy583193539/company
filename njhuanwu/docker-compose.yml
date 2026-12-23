@@ -1,0 +1,15 @@
+services:
+  njhuanwu:
+    build: .
+    container_name: njhuanwu-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:8081"
+    environment:
+      - PORT=8081
+      - SITE_URL=https://www.njhuanwu.com
+      - ADMIN_PATH=/admin
+      - SECURE_COOKIE=false
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads

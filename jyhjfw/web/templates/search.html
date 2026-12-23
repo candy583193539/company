@@ -1,0 +1,55 @@
+{{define "content"}}
+<section class="inner-hero" style="background-image:url('/static/img/inner-hero.jpg')">
+  <div class="container">
+    <nav class="breadcrumb"><a href="/">首页</a> <span>/</span> <span>站内搜索</span></nav>
+    <h1>站内检索{{if .Query}}：“{{.Query}}”{{end}}</h1>
+  </div>
+</section>
+
+<section class="page-body">
+  <div class="container">
+    <div class="content-card" style="margin-bottom:32px;padding:26px 30px;">
+      <form method="get" action="/search" style="display:flex;gap:0;flex-wrap:wrap;">
+        <input type="text" name="q" value="{{.Query}}" placeholder="请输入检索关键词（如：监测报告、HW08、活性炭、管理办法）..." style="flex:1;min-width:240px;padding:13px 16px;border:1px solid var(--line);background:var(--mint-50);font-size:15px;outline:none;">
+        <button type="submit" class="eco-btn eco-btn-primary">立即搜索 <span class="btn-arrow"><svg class="eco-ico"><use href="#ico-arrow-right"/></svg></span></button>
+      </form>
+      {{if .Query}}
+      <p style="margin:14px 0 0;font-size:14px;color:var(--ink-500);">为您找到 <strong style="color:var(--forest-900);">{{.Total}}</strong> 条相关结果</p>
+      {{end}}
+    </div>
+
+    <div class="mag-stack">
+      {{range .Articles}}
+      <a class="mag-row-card" href="/article/{{.ID}}.html">
+        <div class="mag-date-box">
+          <div class="mag-date-day">{{dayOnly .PublishedAt}}</div>
+          <div class="mag-date-ym">{{yearMonth .PublishedAt}}</div>
+        </div>
+        <div class="mag-row-content">
+          <h4>{{.Title}}</h4>
+          <p>{{truncate .Summary 110}}</p>
+          <div style="display:flex;align-items:center;gap:14px;font-size:12.5px;color:var(--ink-400);">
+            <span class="badge-pdf">{{.CategoryName}}</span>
+            <span>{{formatDate .PublishedAt}}</span>
+          </div>
+        </div>
+      </a>
+      {{else}}
+      {{if .Query}}
+      <div class="content-card" style="text-align:center;color:var(--ink-500);">未找到与“{{.Query}}”匹配的内容，请尝试更换关键词。</div>
+      {{end}}
+      {{end}}
+    </div>
+
+    {{if gt .TotalPages 1}}
+    <nav class="pagination">
+      {{if gt .Page 1}}<a class="page-btn" href="/search?q={{.Query}}&page={{sub .Page 1}}">上一页</a>{{end}}
+      {{range seq 1 .TotalPages}}
+      <a class="page-btn {{if eq . $.Page}}active{{end}}" href="/search?q={{$.Query}}&page={{.}}">{{.}}</a>
+      {{end}}
+      {{if lt .Page .TotalPages}}<a class="page-btn" href="/search?q={{.Query}}&page={{add .Page 1}}">下一页</a>{{end}}
+    </nav>
+    {{end}}
+  </div>
+</section>
+{{end}}

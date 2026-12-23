@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{.PageTitle}}</title>
+  <meta name="keywords" content="{{.PageKeywords}}">
+  <meta name="description" content="{{.PageDescription}}">
+  <link rel="canonical" href="{{.Canonical}}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{.PageTitle}}">
+  <meta property="og:description" content="{{.PageDescription}}">
+  <meta property="og:url" content="{{.Canonical}}">
+  <meta property="og:site_name" content="{{index .Site "site_name"}}">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="/static/css/main.css?v=20261202-e5e600">
+  {{if .JSONLD}}<script type="application/ld+json">{{.JSONLD}}</script>{{end}}
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- 顶部深色通栏 (Uthan Header Top) -->
+  <div class="header-top">
+    <div class="container header-top-inner">
+      <div class="top-left-info">
+        <span class="top-info-chip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          {{index .Site "contact_address"}}
+        </span>
+        <span class="top-info-chip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          {{index .Site "contact_email"}}
+        </span>
+      </div>
+      <div class="top-right-group">
+        <span class="top-info-chip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          服务热线：{{index .Site "contact_phone"}}
+        </span>
+        <span class="top-divider"></span>
+        <a href="/honors">资质公示</a>
+        <a href="/news">环境监测公开</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 纯白优雅主导航栏 (Uthan White Header + Curved Logo Arc + Sticky) -->
+  <header class="main-header" id="siteHeader">
+    <div class="container header-lower-inner">
+      <a class="logo-box" href="/" title="{{index .Site "site_name"}}">
+        <img src="{{index .Site "site_logo"}}" alt="{{index .Site "site_name"}}">
+        <svg class="logo-arc" viewBox="0 0 210 18" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,0 Q105,34 210,0 Z" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="主导航">
+        <div class="nav-item {{if eq .ActiveSlug "home"}}active{{end}}">
+          <a class="nav-link" href="/">首页</a>
+        </div>
+        {{range .Nav}}
+        {{if ne .Slug "recycle"}}
+        <div class="nav-item {{if eq $.ActiveSlug .Slug}}active{{end}}">
+          <a class="nav-link" href="{{catURL .}}" {{if .OpenNewTab}}target="_blank" rel="noopener noreferrer"{{end}}>
+            {{.Name}}{{if .Children}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>{{end}}
+          </a>
+          {{if .Children}}
+          <div class="nav-dropdown">
+            {{range .Children}}
+            <a href="{{catURL .}}" {{if .OpenNewTab}}target="_blank" rel="noopener noreferrer"{{end}}>{{.Name}}</a>
+            {{end}}
+          </div>
+          {{end}}
+        </div>
+        {{end}}
+        {{end}}
+      </nav>
+
+      <div class="header-right">
+        <button type="button" class="icon-circle-btn" id="openSearch" aria-label="站内搜索" title="站内搜索">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+        <button type="button" class="icon-circle-btn" id="openDrawer" aria-label="预约回收咨询" title="预约回收咨询">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 7h16M4 12h12M4 17h10"/></svg>
+          <span class="drawer-dot"></span>
+        </button>
+        <a class="theme-btn header-quote-btn" href="http://rec.njhuanwu.com/" target="_blank" rel="noopener noreferrer">我要回收</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="打开菜单">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {{template "content" .}}
+  </main>
+
+  {{if .Links}}
+  <div class="links-bar">
+    <div class="container links-inner">
+      <span class="links-label">友情链接：</span>
+      {{range .Links}}
+      <a href="{{.URL}}" target="_blank" rel="noopener noreferrer">{{.Title}}</a>
+      {{end}}
+    </div>
+  </div>
+  {{end}}
+
+  <!-- 视差咨询横幅 -->
+  <section class="cta-parallax-band">
+    <div class="container">
+      <div class="cta-split-row">
+        <div>
+          <span class="sec-eyebrow light">ENVIRONMENTAL SERVICE</span>
+          <h2 class="sec-heading light" style="font-size:clamp(24px,2.8vw,36px);">废旧电器电子产品处理、工业固废处置与再生产品合作咨询</h2>
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;">
+          <button type="button" class="theme-btn btn-white js-open-drawer">在线提交咨询</button>
+          <a class="theme-btn btn-glass" href="tel:{{index .Site "contact_phone"}}">致电 {{index .Site "contact_phone"}}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 深松林绿四栏页脚（和谐一体配色，无突兀白底贴片） -->
+  <footer class="main-footer" id="inquiry">
+    <div class="container">
+      <div class="footer-4-grid">
+        <div>
+          <h3 class="footer-brand-heading">{{index .Site "site_name"}}</h3>
+          <p class="footer-brand-sub">{{index .Site "site_slogan"}}</p>
+          <p class="footer-blurb">{{index .Site "seo_description"}}</p>
+          <div class="footer-hotline">
+            <div><strong>全国热线：</strong>{{index .Site "contact_phone"}}</div>
+            <div><strong>业务手机：</strong>{{index .Site "contact_mobile"}}</div>
+            <div><strong>电子邮箱：</strong>{{index .Site "contact_email"}}</div>
+            <div><strong>厂区地址：</strong>{{index .Site "contact_address"}}</div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">网站导航</h3>
+          <ul class="footer-links-list">
+            <li><a href="/">官网首页</a></li>
+            {{range .Nav}}
+            <li><a href="{{catURL .}}" {{if .OpenNewTab}}target="_blank" rel="noopener noreferrer"{{end}}>{{.Name}}</a></li>
+            {{end}}
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">服务与公示</h3>
+          <ul class="footer-links-list">
+            <li><a href="/company-profile">公司简介</a></li>
+            <li><a href="/culture">企业文化 (00100)</a></li>
+            <li><a href="/network">服务与销售网络</a></li>
+            <li><a href="/careers">加入我们</a></li>
+            <li><a href="/honors">资质与许可公示</a></li>
+            <li><a href="/news">监测与危废公开</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">在线留言对接</h3>
+          <div class="footer-inquiry-grid">
+            <form class="gb-form js-guestbook-form" method="post" action="/api/guestbook">
+              <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off">
+              <input class="gb-input" type="text" name="name" placeholder="姓名 *" required>
+              <input class="gb-input" type="tel" name="phone" placeholder="联系电话 *" required>
+              <input class="gb-input full" type="text" name="company" placeholder="企业/单位名称（选填）">
+              <textarea class="gb-input full" name="message" rows="3" placeholder="请输入固废处置或再生产品采购需求 *" required></textarea>
+              <div class="gb-full" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <div class="gb-feedback"></div>
+                <button type="submit" class="theme-btn" style="padding:10px 22px;font-size:13.5px;">提交需求</button>
+              </div>
+            </form>
+
+            {{if index .Site "wechat_qr"}}
+            <div class="qr-card">
+              <div class="qr-inner-pad">
+                <img src="{{index .Site "wechat_qr"}}" alt="{{index .Site "site_short_name"}}微信二维码">
+              </div>
+              <p>官方微信</p>
+              <span>{{index .Site "wechat_id"}}</span>
+            </div>
+            {{end}}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <div>
+          {{index .Site "copyright"}}
+          {{if index .Site "icp_number"}}
+          &nbsp;|&nbsp; <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{{index .Site "icp_number"}}</a>
+          {{end}}
+        </div>
+        <div style="display:flex;gap:18px;">
+          <a href="/sitemap.xml" target="_blank">网站地图</a>
+          <a href="{{adminPath}}">管理登录</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 悬浮快捷按钮 + 同心波纹返顶 -->
+  <div class="float-dock" aria-label="快捷工具">
+    <button type="button" class="dock-btn" id="dockConsult" title="预约咨询" aria-label="预约咨询">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </button>
+    <button type="button" class="dock-btn back-to-top" id="backToTop" title="返回顶部" aria-label="返回顶部">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m18 15-6-6-6 6"/></svg>
+    </button>
+  </div>
+
+  <!-- Wastbin 右侧滑出预约抽屉 -->
+  <div class="drawer-backdrop" id="inquiryDrawer" aria-hidden="true">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <span class="sec-eyebrow" style="margin-bottom:4px;">QUICK INQUIRY</span>
+          <h3 style="margin:0;font-family:var(--font-serif);font-size:24px;color:var(--forest);">环保处置与回收对接</h3>
+        </div>
+        <button type="button" class="drawer-close" id="closeDrawer" aria-label="关闭">×</button>
+      </div>
+      <p style="margin:0 0 20px;font-size:14px;color:var(--body);">{{index .Site "site_name"}} · {{index .Site "site_slogan"}}</p>
+      <form class="gb-form js-guestbook-form" method="post" action="/api/guestbook">
+        <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off">
+        <input class="gb-input" type="text" name="name" placeholder="您的姓名 *" required>
+        <input class="gb-input" type="tel" name="phone" placeholder="联系电话 *" required>
+        <input class="gb-input full" type="text" name="company" placeholder="企业/单位名称（选填）">
+        <input class="gb-input full" type="email" name="email" placeholder="电子邮箱（选填）">
+        <textarea class="gb-input full" name="message" rows="4" placeholder="请简述废旧电器电子、工业固废处置或再生产品采购需求 *" required></textarea>
+        <div class="gb-full" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:6px;">
+          <div class="gb-feedback"></div>
+          <button type="submit" class="theme-btn">立即提交需求</button>
+        </div>
+      </form>
+      <div style="margin-top:26px;padding-top:20px;border-top:1px solid var(--sage-line);font-size:13.5px;color:var(--nav-ink);display:flex;flex-direction:column;gap:8px;">
+        <div><strong>咨询热线：</strong>{{index .Site "contact_phone"}} / {{index .Site "contact_mobile"}}</div>
+        <div><strong>电子邮箱：</strong>{{index .Site "contact_email"}}</div>
+        <div><strong>厂区地址：</strong>{{index .Site "contact_address"}}</div>
+        <div style="margin-top:8px;">
+          <a class="theme-btn btn-outline" style="width:100%;" href="http://rec.njhuanwu.com/" target="_blank" rel="noopener noreferrer">前往“我要回收”在线平台</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wastbin 全屏深绿搜索遮罩 -->
+  <div class="search-backdrop" id="searchModal" aria-hidden="true">
+    <button type="button" class="search-close" id="closeSearch" aria-label="关闭搜索">×</button>
+    <div class="search-box-inner">
+      <span class="sec-eyebrow light">SITE SEARCH</span>
+      <h3 style="margin:0;font-family:var(--font-serif);font-size:32px;font-weight:600;">站内信息检索</h3>
+      <p style="margin:8px 0 0;font-size:14.5px;color:rgba(255,255,255,0.78);">检索再生产品、危废经营数据公开、季度检测报告与企业资质</p>
+      <form class="search-form-bar" method="get" action="/search">
+        <input type="text" name="q" placeholder="输入关键词，如：危废、检测报告、ABS、PE..." required>
+        <button type="submit" class="theme-btn">立即搜索</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 图片高清灯箱 -->
+  <div class="modal-backdrop" id="lightboxModal">
+    <img id="lightboxImg" class="lightbox-img" alt="大图预览">
+  </div>
+
+  <script src="/static/js/app.js?v=20261201-v3"></script>
+</body>
+</html>

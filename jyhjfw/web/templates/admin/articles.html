@@ -1,0 +1,85 @@
+{{define "admin_content"}}
+<div class="panel">
+  <form method="get" action="{{adminPath}}/articles" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;">
+    <select name="cat" class="form-control" style="width:190px;" onchange="this.form.submit()">
+      <option value="0">全部栏目</option>
+      {{range .Categories}}
+      {{if and (ne .ModelType "single") (ne .ModelType "external")}}
+      <option value="{{.ID}}" {{if eq $.SelectedCat .ID}}selected{{end}}>{{.Name}} ({{.ArticleCount}})</option>
+      {{end}}
+      {{end}}
+    </select>
+    <input type="text" name="q" value="{{.Keyword}}" class="form-control" style="width:260px;" placeholder="按标题、正文关键词筛选...">
+    <button type="submit" class="btn btn-primary">搜索</button>
+    {{if or (gt .SelectedCat 0) .Keyword}}<a class="btn btn-outline" href="{{adminPath}}/articles">清除筛选</a>{{end}}
+    <span style="margin-left:auto;color:var(--muted);font-size:12.5px;">共 {{.Total}} 篇内容</span>
+  </form>
+
+  <div style="overflow-x:auto;">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th width="62">封面</th>
+          <th>标题与标签</th>
+          <th width="110">栏目</th>
+          <th width="82">状态</th>
+          <th width="72">浏览</th>
+          <th width="102">发布日期</th>
+          <th width="186">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Articles}}
+        <tr>
+          <td>
+            <div class="row-thumb" style="position:relative;display:grid;place-items:center;overflow:hidden;font-size:11px;color:var(--ink-2);">
+              {{if .Attachments}}{{(index .Attachments 0).Ext}}{{else if eq .CoverImage "/public/plugins/Ueditor/dialogs/attachment/fileTypeImages/icon_pdf.gif"}}PDF{{else}}图文{{end}}
+              {{if and .CoverImage (ne .CoverImage "/public/plugins/Ueditor/dialogs/attachment/fileTypeImages/icon_pdf.gif")}}
+              <img src="{{.CoverImage}}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff;" onerror="this.remove()">
+              {{end}}
+            </div>
+          </td>
+          <td>
+            <a href="/article/{{.ID}}.html" target="_blank" style="font-weight:600;color:var(--ink);">{{.Title}}</a>
+            <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;">
+              <span style="font-size:11.5px;color:var(--muted);">#{{.ID}}</span>
+              {{if .IsPinned}}<span class="pill pill-warn">置顶</span>{{end}}
+              {{if .IsFeatured}}<span class="pill pill-ok">推荐</span>{{end}}
+              {{if .Attachments}}<span class="pill pill-muted">附件×{{len .Attachments}}</span>{{end}}
+            </div>
+          </td>
+          <td><span class="pill pill-muted">{{.CategoryName}}</span></td>
+          <td>{{if eq .Status 1}}<span class="pill pill-ok">已发布</span>{{else}}<span class="pill pill-muted">草稿</span>{{end}}</td>
+          <td style="color:var(--muted);">{{.Views}}</td>
+          <td style="color:var(--muted);">{{formatDate .PublishedAt}}</td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <a class="btn btn-outline btn-sm" href="{{adminPath}}/articles/edit/{{.ID}}">编辑</a>
+              <a class="btn btn-outline btn-sm" href="{{adminPath}}/publication?id={{.ID}}">核验</a>
+              <form method="post" action="{{adminPath}}/articles/toggle/{{.ID}}" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+                <button type="submit" class="btn btn-outline btn-sm">{{if eq .Status 1}}下架{{else}}发布{{end}}</button>
+              </form>
+              <form method="post" action="{{adminPath}}/articles/delete/{{.ID}}" style="display:inline;" onsubmit="return confirm('确认永久删除这篇文章吗？');">
+                <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+                <button type="submit" class="btn btn-danger btn-sm">删</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {{else}}
+        <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:36px;">暂无内容</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+
+  {{if gt .TotalPages 1}}
+  <div style="display:flex;gap:6px;justify-content:center;margin-top:20px;flex-wrap:wrap;">
+    {{range seq 1 .TotalPages}}
+    <a class="btn btn-sm {{if eq . $.Page}}btn-primary{{else}}btn-outline{{end}}" href="{{adminPath}}/articles?page={{.}}&cat={{$.SelectedCat}}&q={{$.Keyword}}">{{.}}</a>
+    {{end}}
+  </div>
+  {{end}}
+</div>
+{{end}}

@@ -1,0 +1,18 @@
+[Unit]
+Description=南京环务资源再生科技有限公司 Official Website (Go + SQLite)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/www/wwwroot/njhuanwu
+ExecStart=/www/wwwroot/njhuanwu/bin/server-linux-amd64
+Restart=always
+RestartSec=3
+Environment=PORT=8081
+Environment=SITE_URL=https://www.njhuanwu.com
+Environment=ADMIN_PATH=/admin
+Environment=SECURE_COOKIE=true
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,36 @@
+{{define "admin_content"}}
+<div class="panel">
+  <div class="panel-head"><h2>友情链接列表</h2></div>
+  <table class="tbl">
+    <thead><tr><th width="70">排序</th><th>名称</th><th>链接地址</th><th width="100">状态</th><th width="120">操作</th></tr></thead>
+    <tbody>
+      {{range .Links}}
+      <tr>
+        <td>{{.SortOrder}}</td>
+        <td><strong>{{.Title}}</strong></td>
+        <td><a href="{{.URL}}" target="_blank" style="text-decoration:underline;">{{.URL}}</a></td>
+        <td>{{if .IsActive}}<span class="pill pill-ok">启用</span>{{else}}<span class="pill pill-muted">停用</span>{{end}}</td>
+        <td>
+          <form method="post" action="{{adminPath}}/links/delete/{{.ID}}" onsubmit="return confirm('删除该链接？');">
+            <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+            <button type="submit" class="btn btn-danger btn-sm">删除</button>
+          </form>
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+
+<div class="panel">
+  <div class="panel-head"><h2>新增友情链接</h2></div>
+  <form method="post" action="{{adminPath}}/links/save" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+    <input type="hidden" name="is_active" value="1">
+    <input class="form-control" style="width:220px;" type="text" name="title" placeholder="网站名称" required>
+    <input class="form-control" style="flex:1;min-width:260px;" type="url" name="url" placeholder="https://..." required>
+    <input class="form-control" style="width:90px;" type="number" name="sort_order" value="50">
+    <button type="submit" class="btn btn-primary">添加链接</button>
+  </form>
+</div>
+{{end}}

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{.PageTitle}}</title>
+  <meta name="keywords" content="{{.PageKeywords}}">
+  <meta name="description" content="{{.PageDescription}}">
+  <link rel="canonical" href="{{.Canonical}}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{.PageTitle}}">
+  <meta property="og:description" content="{{.PageDescription}}">
+  <meta property="og:url" content="{{.Canonical}}">
+  <meta property="og:site_name" content="{{index .Site "site_name"}}">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/main.css?v=20261202i">
+  {{if .JSONLD}}<script type="application/ld+json">{{.JSONLD}}</script>{{end}}
+</head>
+<body class="{{if eq .ActiveSlug "home"}}is-home{{end}}">
+  <!-- Global Crisp Vector Icon Sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
+    <symbol id="ico-arrow-right" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+    <symbol id="ico-arrow-left" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+    <symbol id="ico-arrow-up-right" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></symbol>
+    <symbol id="ico-chevron-down" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
+    <symbol id="ico-chevron-up" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></symbol>
+    <symbol id="ico-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="ico-close" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="ico-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+  </svg>
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- Top Utility Bar -->
+  <div class="header-topbar">
+    <div class="container header-topbar-inner">
+      <div class="topbar-left">
+        <span class="topbar-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 17.93V4.07A8 8 0 0 1 13 19.93z"/></svg>
+          环保“绿岛” · 共享治污
+        </span>
+        <span>欢迎访问 {{index .Site "site_name"}} 官方网站</span>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          {{index .Site "contact_address"}}
+        </span>
+        <span class="topbar-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <a href="tel:17351768565">17351768565</a>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Transparent-to-Sticky Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="container site-header-inner">
+      <a class="brand-link" href="/" title="{{index .Site "site_name"}}">
+        <span class="brand-logo-box">
+          <img class="logo-light" src="/static/img/logo-light.png" alt="{{index .Site "site_name"}}">
+          <img class="logo-dark" src="{{index .Site "site_logo"}}" alt="{{index .Site "site_name"}}">
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="主导航">
+        <div class="nav-item {{if eq .ActiveSlug "home"}}active{{end}}">
+          <a class="nav-link" href="/"><span class="nav-dot"></span>首页</a>
+        </div>
+        {{range .Nav}}
+        <div class="nav-item {{if eq $.ActiveSlug .Slug}}active{{end}}">
+          <a class="nav-link" href="{{catURL .}}" {{if or (eq .ModelType "external") .OpenNewTab}}target="_blank" rel="noopener"{{end}}>
+            <span class="nav-dot"></span>{{.Name}}
+            {{if .Children}}
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            {{end}}
+          </a>
+          {{if .Children}}
+          <div class="nav-dropdown">
+            {{range .Children}}
+            <a href="{{catURL .}}" {{if .OpenNewTab}}target="_blank" rel="noopener"{{end}}>
+              <span>{{.Name}}</span>
+              <span style="opacity:0.45;"><svg class="eco-ico"><use href="#ico-arrow-right"/></svg></span>
+            </a>
+            {{end}}
+          </div>
+          {{end}}
+        </div>
+        {{end}}
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="header-icon-btn" data-open-search aria-label="站内搜索" title="站内搜索">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button type="button" class="eco-btn eco-btn-primary header-cta-desktop" data-open-inquiry>
+          在线业务咨询 <span class="btn-arrow"><svg class="eco-ico"><use href="#ico-arrow-right"/></svg></span>
+        </button>
+        <button type="button" class="mobile-menu-btn" data-open-mobile aria-label="打开菜单">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Full-Width Search Overlay -->
+  <div class="search-overlay" id="searchOverlay" role="dialog" aria-label="站内搜索">
+    <div class="container search-overlay-inner">
+      <form class="search-overlay-form" method="get" action="/search">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4ba15d" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-overlay-input" id="searchOverlayInput" type="text" name="q" placeholder="搜索监测报告、环境信息公开、法律法规、环保知识...">
+        <button type="submit" class="eco-btn eco-btn-primary eco-btn-sm">立即搜索</button>
+      </form>
+      <button type="button" class="search-overlay-close" data-close-search aria-label="关闭搜索"><svg class="eco-ico eco-ico-lg"><use href="#ico-close"/></svg></button>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="mobile-drawer-backdrop" data-close-mobile></div>
+    <div class="mobile-drawer-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--line-dark);">
+        <strong style="font-size:17px;">{{index .Site "site_short_name"}}</strong>
+        <button type="button" data-close-mobile style="background:none;border:1px solid rgba(255,255,255,0.25);color:#fff;width:34px;height:34px;font-size:18px;cursor:pointer;"><svg class="eco-ico eco-ico-lg"><use href="#ico-close"/></svg></button>
+      </div>
+      <div class="mobile-nav-list">
+        <a href="/">首页</a>
+        {{range .Nav}}
+        <a href="{{catURL .}}" {{if eq .ModelType "external"}}target="_blank" rel="noopener"{{end}}>{{.Name}}</a>
+          {{range .Children}}
+          <a class="sub-link" href="{{catURL .}}">{{.Name}}</a>
+          {{end}}
+        {{end}}
+      </div>
+      <button type="button" class="eco-btn eco-btn-primary" style="width:100%;margin-top:auto;" data-close-mobile data-open-inquiry>
+        在线业务咨询 <span class="btn-arrow"><svg class="eco-ico"><use href="#ico-arrow-right"/></svg></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main>
+    {{template "content" .}}
+  </main>
+
+  <!-- Deep Forest Green Footer -->
+  <footer class="site-footer" id="inquiry">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-left">
+          <a class="footer-logo-wrap" href="/">
+            <img src="/static/img/logo-light.png" alt="{{index .Site "site_name"}}">
+          </a>
+          <p class="footer-summary">
+            {{index .Site "site_name"}}由江苏上善源科技有限公司和经开集团有限公司投资组建，成立于 2019 年 10 月，占地面积 3500 平方米，注册资金 500 万元。公司主营危险废物的集中收集、暂存、转运，项目一期可实现 5000 吨/年 29 大类危险废物规范化收运。
+          </p>
+          <div class="footer-contact-bar">
+            <a class="footer-contact-cell" href="mailto:{{index .Site "contact_email"}}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              <span>{{index .Site "contact_email"}}</span>
+            </a>
+            <a class="footer-contact-cell" href="tel:17351768565">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span>17351768565</span>
+            </a>
+          </div>
+          <div class="footer-meta-row">
+            <span><strong>地址：</strong>{{index .Site "contact_address"}}</span>
+            <span><strong>业务热线：</strong>{{index .Site "contact_phone"}}</span>
+          </div>
+        </div>
+
+        <div class="footer-right">
+          <div class="footer-links-cols">
+            <div class="footer-col">
+              <h4>服务范围</h4>
+              <ul>
+                <li><a href="/services">危险废物经营</a></li>
+                <li><a href="/services">工业固体废物回收、利用</a></li>
+                <li><a href="/services">废旧物资回收、利用</a></li>
+                <li><a href="/services">环境技术咨询、服务</a></li>
+                <li><a href="https://wx.jyhjfw.com:8892/" target="_blank" rel="noopener">智慧绿岛 <svg class="eco-ico eco-ico-sm"><use href="#ico-arrow-up-right"/></svg></a></li>
+              </ul>
+            </div>
+            <div class="footer-col">
+              <h4>栏目导航</h4>
+              <ul>
+                <li><a href="/company-profile">公司简介</a></li>
+                <li><a href="/culture">企业文化</a></li>
+                <li><a href="/honors">荣誉资质</a></li>
+                <li><a href="/news">新闻动态</a></li>
+                <li><a href="/laws">法律法规</a></li>
+                <li><a href="/knowledge">环保知识</a></li>
+              </ul>
+            </div>
+            {{if index .Site "wechat_qr"}}
+            <div class="footer-qr">
+              <img src="{{index .Site "wechat_qr"}}" alt="南京经源官方微信二维码" data-lightbox="{{index .Site "wechat_qr"}}" style="cursor:pointer;">
+              <span>官方微信<br>{{index .Site "wechat_id"}}</span>
+            </div>
+            {{end}}
+          </div>
+
+          <div class="footer-quick-form-box">
+            <h5>快速留言回电（输入联系电话，我们将尽快与您联系）</h5>
+            <form class="js-guestbook-form" method="post" action="/api/guestbook">
+              <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off">
+              <input type="hidden" name="name" value="官网底部快速留言">
+              <input type="hidden" name="message" value="客户通过官网页脚留下了联系电话，请尽快回访。">
+              <div class="footer-quick-form">
+                <input type="tel" name="phone" placeholder="请输入您的联系电话 / 手机号..." required>
+                <button type="submit">提交回电 <svg class="eco-ico"><use href="#ico-arrow-right"/></svg></button>
+              </div>
+              <div class="gb-feedback" style="margin-top:8px;"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-bottom-inner">
+          <div>{{index .Site "copyright"}}</div>
+          <div class="footer-record-links">
+            {{if index .Site "icp_number"}}
+            <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">{{index .Site "icp_number"}}</a>
+            {{end}}
+            {{if index .Site "police_record"}}
+            <a href="https://beian.mps.gov.cn/" target="_blank" rel="noopener">{{index .Site "police_record"}}</a>
+            {{end}}
+            <a href="/sitemap.xml" target="_blank" rel="noopener">网站地图</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Quick Inquiry Drawer -->
+  <div class="eco-drawer" id="inquiryDrawer" role="dialog" aria-label="在线业务咨询">
+    <div class="eco-drawer-backdrop" data-close-inquiry></div>
+    <div class="eco-drawer-panel">
+      <div class="eco-drawer-head">
+        <div>
+          <h3>在线业务咨询与危废收运预约</h3>
+          <div style="font-size:12.5px;color:rgba(255,255,255,0.72);margin-top:4px;">{{index .Site "site_name"}}</div>
+        </div>
+        <button type="button" class="eco-drawer-close" data-close-inquiry aria-label="关闭"><svg class="eco-ico eco-ico-lg"><use href="#ico-close"/></svg></button>
+      </div>
+      <div class="eco-drawer-body">
+        <form class="gb-form js-guestbook-form" method="post" action="/api/guestbook">
+          <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off">
+          <input class="gb-input" type="text" name="name" placeholder="您的姓名 *" required>
+          <input class="gb-input" type="tel" name="phone" placeholder="联系电话 / 手机 *" required>
+          <input class="gb-input full" type="text" name="company" placeholder="产废单位 / 企业名称（选填）">
+          <input class="gb-input full" type="email" name="email" placeholder="电子邮箱（选填）">
+          <textarea class="gb-input full" id="inquiryDrawerMsg" name="message" rows="5" placeholder="请简述您的环保业务需求、危废/固废品类及大致体量 *" required></textarea>
+          <div class="full">
+            <div class="gb-feedback" style="margin-bottom:10px;"></div>
+            <button type="submit" class="eco-btn eco-btn-primary" style="width:100%;">
+              提交在线咨询 <span class="btn-arrow"><svg class="eco-ico"><use href="#ico-arrow-right"/></svg></span>
+            </button>
+          </div>
+        </form>
+        <div style="margin-top:26px;padding:18px;background:var(--mint-50);border:1px solid var(--line-light);font-size:13.5px;">
+          <strong style="display:block;color:var(--forest-900);margin-bottom:6px;">服务热线</strong>
+          <div style="color:var(--eco-600);font-weight:800;font-size:16px;">{{index .Site "contact_phone"}}</div>
+          <div style="color:var(--ink-500);margin-top:4px;">公司地址：{{index .Site "contact_address"}}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Smart Island Interactive Modal -->
+  <div class="eco-modal" id="smartModal" role="dialog" aria-label="智慧绿岛信息化监管体系">
+    <div class="eco-modal-backdrop" data-close-smart></div>
+    <div class="eco-modal-dialog">
+      <div class="smart-modal-grid">
+        <div class="smart-modal-visual">
+          <img src="/static/img/smart-monitoring.jpg" alt="智慧绿岛信息化监管平台">
+        </div>
+        <div class="smart-modal-info">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <span class="eco-eyebrow is-light" style="margin-bottom:8px;">SMART ISLAND · 智慧绿岛</span>
+            <button type="button" data-close-smart style="background:none;border:1px solid rgba(255,255,255,0.25);color:#fff;width:34px;height:34px;cursor:pointer;font-size:18px;"><svg class="eco-ico eco-ico-lg"><use href="#ico-close"/></svg></button>
+          </div>
+          <h3>危废收集、暂贮、转运全过程信息化监管</h3>
+          <p style="font-size:13.5px;color:rgba(255,255,255,0.78);margin:0;">
+            融入 5G 技术、区块链模式、ERP 管理系统、CCTV 全程监控等信息化技术，做到全过程可追溯、风险全程可管控，并为政府管理提供数据支撑。
+          </p>
+          <ul class="smart-modal-list">
+            <li><strong>5G + CCTV 全程监控</strong>实时可视化监管收运、贮存与转运各关键环节。</li>
+            <li><strong>区块链模式 + ERP 管理系统</strong>建立手机 APP 查询、贮存管理、应急平台、经营记录簿、汇总统计全过程业务模块。</li>
+          </ul>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <a class="eco-btn eco-btn-primary" href="https://wx.jyhjfw.com:8892/" target="_blank" rel="noopener">
+              进入智慧绿岛平台 <span class="btn-arrow"><svg class="eco-ico eco-ico-sm"><use href="#ico-arrow-up-right"/></svg></span>
+            </a>
+            <button type="button" class="eco-btn eco-btn-outline-light" data-close-smart data-open-inquiry>
+              咨询业务合作
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div class="lightbox" id="ecoLightbox" role="dialog" aria-label="图片放大预览">
+    <img id="ecoLightboxImg" src="" alt="预览图片">
+  </div>
+
+  <!-- Floating Action Dock -->
+  <div class="float-dock">
+    <button type="button" class="dock-btn is-primary" data-open-inquiry aria-label="在线业务咨询">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span class="dock-tooltip">在线业务咨询</span>
+    </button>
+    <a class="dock-btn" href="tel:17351768565" aria-label="拨打服务热线">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <span class="dock-tooltip">服务热线：17351768565</span>
+    </a>
+    <button type="button" class="dock-btn is-top" id="backToTop" aria-label="返回顶部">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+  </div>
+
+  <script src="/static/js/app.js?v=20261202i"></script>
+</body>
+</html>

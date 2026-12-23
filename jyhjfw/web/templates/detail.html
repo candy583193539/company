@@ -1,0 +1,116 @@
+{{define "content"}}
+<section class="inner-hero" style="background-image:url('/static/img/inner-hero.jpg')">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="面包屑导航">
+      <a href="/">首页</a> <span>/</span>
+      <a href="/{{.Article.CategorySlug}}">{{.Article.CategoryName}}</a> <span>/</span>
+      <span>正文详情</span>
+    </nav>
+    <h1>{{.Article.Title}}</h1>
+    <div style="margin-top:16px;display:flex;gap:20px;font-size:13.5px;color:rgba(255,255,255,0.8);flex-wrap:wrap;">
+      <span>所属栏目：{{.Article.CategoryName}}</span>
+      <span>发布日期：{{formatDate .Article.PublishedAt}}</span>
+      <span>浏览次数：{{.Article.Views}}</span>
+      {{if .Article.Author}}<span>发布机构：{{.Article.Author}}</span>{{end}}
+    </div>
+  </div>
+</section>
+
+<section class="page-body">
+  <div class="container">
+    <div class="content-layout">
+      <article class="content-card">
+        {{if and .Article.CoverImage (ne .Article.CoverImage "/public/plugins/Ueditor/dialogs/attachment/fileTypeImages/icon_pdf.gif") (or (eq .Article.CategoryModel "gallery") (eq .Article.CategoryModel "honors"))}}
+        <div style="margin-bottom:28px;text-align:center;background:var(--mint-50);border:1px solid var(--line-light);padding:18px;">
+          <a href="{{.Article.CoverImage}}" data-lightbox="{{.Article.CoverImage}}">
+            <img src="{{.Article.CoverImage}}" alt="{{.Article.Title}}" style="max-height:440px;margin:0 auto;object-fit:contain;">
+          </a>
+          <div style="margin-top:10px;font-size:12.5px;color:var(--ink-500);">点击图片可放大高清查看</div>
+        </div>
+        {{end}}
+
+        {{if gt (len .Article.Gallery) 1}}
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:28px;">
+          {{range .Article.Gallery}}
+          <a href="{{.}}" data-lightbox="{{.}}" style="border:1px solid var(--line);overflow:hidden;display:block;aspect-ratio:16/10;">
+            <img src="{{.}}" alt="{{$.Article.Title}}" style="width:100%;height:100%;object-fit:cover;">
+          </a>
+          {{end}}
+        </div>
+        {{end}}
+
+        <div class="prose">
+          {{safeHTML .Article.Content}}
+        </div>
+
+        {{if .Article.Attachments}}
+        <div class="attachments-box">
+          <h4>相关报告与文档附件（{{len .Article.Attachments}} 份）</h4>
+          <div class="attach-list">
+            {{range .Article.Attachments}}
+            <div class="attach-item">
+              <div class="attach-info">
+                <span class="attach-ext">{{.Ext}}</span>
+                <span class="attach-name">{{.Name}}</span>
+              </div>
+              <div class="attach-actions">
+                {{if eq .Ext "PDF"}}
+                <a class="eco-btn eco-btn-outline eco-btn-sm" href="{{.URL}}" target="_blank" rel="noopener">在线预览</a>
+                {{end}}
+                <a class="eco-btn eco-btn-primary eco-btn-sm" href="{{.URL}}" download>下载文档</a>
+              </div>
+            </div>
+            {{end}}
+          </div>
+        </div>
+        {{end}}
+
+        <div class="article-nav">
+          <div>
+            {{if .Prev}}
+            <a class="article-nav-item" style="display:block;" href="/article/{{.Prev.ID}}.html">
+              <span class="article-nav-label"><svg class="eco-ico"><use href="#ico-arrow-left"/></svg> 上一篇</span>
+              <span class="article-nav-title">{{truncate .Prev.Title 38}}</span>
+            </a>
+            {{end}}
+          </div>
+          <div>
+            {{if .Next}}
+            <a class="article-nav-item" style="display:block;text-align:right;" href="/article/{{.Next.ID}}.html">
+              <span class="article-nav-label">下一篇 <svg class="eco-ico"><use href="#ico-arrow-right"/></svg></span>
+              <span class="article-nav-title">{{truncate .Next.Title 38}}</span>
+            </a>
+            {{end}}
+          </div>
+        </div>
+      </article>
+
+      <aside>
+        <div class="sidebar-box">
+          <h3 class="sidebar-title">同栏目推荐</h3>
+          <ul class="sidebar-list">
+            {{range .Related}}
+            <li>
+              <a href="/article/{{.ID}}.html">
+                {{truncate .Title 36}}
+                <span class="sidebar-date">{{formatDate .PublishedAt}}</span>
+              </a>
+            </li>
+            {{end}}
+          </ul>
+          <a class="eco-btn eco-btn-outline eco-btn-sm" style="width:100%;margin-top:16px;" href="/{{.Article.CategorySlug}}">返回{{.Article.CategoryName}}列表</a>
+        </div>
+
+        <div class="sidebar-box is-dark">
+          <h3 class="sidebar-title">业务咨询专线</h3>
+          <p style="margin:0 0 8px;font-size:13.5px;color:rgba(255,255,255,0.75);">服务热线：</p>
+          <p style="margin:0 0 18px;font-family:var(--font-display);font-size:19px;font-weight:800;color:var(--eco-400);">17351768565</p>
+          <button type="button" class="eco-btn eco-btn-primary" style="width:100%;" data-open-inquiry>
+            在线留言咨询 <span class="btn-arrow"><svg class="eco-ico"><use href="#ico-arrow-right"/></svg></span>
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{{end}}

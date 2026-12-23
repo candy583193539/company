@@ -1,0 +1,512 @@
+{{define "content"}}
+<!-- 1. 居中编辑感全幅 Hero 轮播 -->
+<section class="hero-carousel" aria-label="首页焦点横幅">
+  <div class="hero-slides">
+    {{range $i, $b := .Banners}}
+    <div class="hero-slide {{if eq $i 0}}active{{end}}"
+         data-title="{{$b.Title}}"
+         data-subtitle="{{$b.Subtitle}}"
+         data-link="{{if $b.LinkURL}}{{$b.LinkURL}}{{else}}/about{{end}}">
+      <img src="{{if eq $i 0}}/static/img/inner-hero.jpg{{else}}{{$b.ImageURL}}{{end}}" alt="{{$b.Title}}">
+    </div>
+    {{end}}
+  </div>
+  <div class="hero-scrim"></div>
+
+  {{if gt (len .Banners) 1}}
+  <button type="button" class="hero-side-arrow prev" id="heroPrev" aria-label="上一张"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+  <button type="button" class="hero-side-arrow next" id="heroNext" aria-label="下一张"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+  {{end}}
+
+  <div class="container">
+    <div class="hero-center-box">
+      <div class="hero-kicker">
+        <span>{{index .Site "site_short_name"}} · {{index .Site "site_slogan"}}</span>
+      </div>
+      {{if .Banners}}
+      {{$first := index .Banners 0}}
+      <h1 class="hero-title" id="heroDynamicTitle">{{$first.Title}}</h1>
+      <p class="hero-sub" id="heroDynamicSub">{{$first.Subtitle}}</p>
+      <div class="hero-btns">
+        <a class="theme-btn" id="heroDynamicBtn" href="{{if $first.LinkURL}}{{$first.LinkURL}}{{else}}/about{{end}}">探索南京环务</a>
+        <button type="button" class="theme-btn btn-glass js-open-drawer">预约回收与处置</button>
+      </div>
+      {{else}}
+      <h1 class="hero-title">{{index .Site "site_name"}}</h1>
+      <p class="hero-sub">{{index .Site "seo_description"}}</p>
+      <div class="hero-btns">
+        <a class="theme-btn" href="/about">探索南京环务</a>
+        <button type="button" class="theme-btn btn-glass js-open-drawer">预约回收与处置</button>
+      </div>
+      {{end}}
+
+      <div class="hero-meta-bar">
+        <span class="hero-star">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l2.8 8.2L23 12l-8.2 2.8L12 23l-2.8-8.2L1 12l8.2-2.8z"/></svg>
+          零污染 · 环保规范处置
+        </span>
+        <span class="hero-star">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l2.8 8.2L23 12l-8.2 2.8L12 23l-2.8-8.2L1 12l8.2-2.8z"/></svg>
+          零伤害 · 安全标准化三级
+        </span>
+        <span class="hero-star">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l2.8 8.2L23 12l-8.2 2.8L12 23l-2.8-8.2L1 12l8.2-2.8z"/></svg>
+          百分百回收 · 资源循环利用
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-wave-divider" aria-hidden="true">
+    <svg viewBox="0 0 1440 54" preserveAspectRatio="none">
+      <path d="M0,32 C240,62 480,2 720,28 C960,54 1200,10 1440,34 L1440,54 L0,54 Z" fill="#FFFFFF"/>
+    </svg>
+  </div>
+</section>
+
+<!-- 2. 2+1 错落浮动白卡关于区（完整展示数据库正文，绝不截断） -->
+<section class="about-stagger-section">
+  <div class="container">
+    <div class="about-stagger-grid">
+      <div class="about-copy-col reveal">
+        <span class="sec-eyebrow">{{if .AboutCat}}{{.AboutCat.EnName}}{{else}}ABOUT US{{end}}</span>
+        <h2 class="sec-heading">环境改善的专业服务<br>循环经济 绿色发展</h2>
+        <div class="sec-lead" style="margin-bottom:28px;">
+          {{if and .AboutCat .AboutCat.Content}}{{safeHTML .AboutCat.Content}}{{else}}<p>{{index .Site "seo_description"}}</p>{{end}}
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;">
+          <a class="theme-btn" href="/about">了解更多概况</a>
+          <a class="theme-btn btn-outline" href="/culture">企业文化 00100</a>
+        </div>
+      </div>
+
+      <div class="stagger-cards-wrap reveal reveal-delay-1">
+        <div class="stagger-bg-circle" aria-hidden="true"></div>
+        <div class="stagger-col-left">
+          <div class="uthan-feature-card">
+            <div class="uthan-icon-box">
+              <!-- 定制双色图标：零污染生态水叶守护 -->
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.5C12 2.5 5.5 9.2 5.5 14a6.5 6.5 0 0 0 13 0C18.5 9.2 12 2.5 12 2.5z" fill="currentColor" fill-opacity="0.16"/>
+                <path d="M12 10.5v6.5M9.5 14.5c.8-.9 1.7-1.4 2.5-1.5M14.5 13c-.8.9-1.7 1.4-2.5 1.5"/>
+              </svg>
+            </div>
+            <h3>零污染 · 环保达标</h3>
+            <p>严格执行环保排放与危废规范化管理，雨水、废水、废气及厂界噪声定期监测并向社会公开。</p>
+          </div>
+
+          <div class="uthan-feature-card">
+            <div class="uthan-icon-box">
+              <!-- 定制双色图标：零伤害工业安全防护盾 -->
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.5L4.5 5.8v5.7c0 4.8 3.2 9.1 7.5 10.5 4.3-1.4 7.5-5.7 7.5-10.5V5.8L12 2.5z" fill="currentColor" fill-opacity="0.16"/>
+                <path d="M9 12.2l2.2 2.2 4.3-4.6"/>
+              </svg>
+            </div>
+            <h3>零伤害 · 安全生产</h3>
+            <p>通过 ISO9001、ISO14001、OHSAS18001 体系认证及安全生产标准化三级达标，保障本质安全。</p>
+          </div>
+        </div>
+
+        <div class="uthan-feature-card">
+          <div class="uthan-icon-box">
+            <!-- 定制双色图标：百分百闭环循环再生 -->
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.12" stroke="none"/>
+              <path d="M7.5 18.5H5.2a1.7 1.7 0 0 1-1.45-2.55L6.9 10.5"/>
+              <path d="M4.5 11.4l2.4-.9.8 2.4"/>
+              <path d="M9.6 5.8l1.15-2a1.7 1.7 0 0 1 2.95 0l3.15 5.45"/>
+              <path d="M14.5 8.8l2.35.45.45-2.35"/>
+              <path d="M19.2 13.8l1.15 2a1.7 1.7 0 0 1-1.48 2.55H12.5"/>
+              <path d="M14.3 16.5l-1.8 1.85 1.8 1.85"/>
+            </svg>
+          </div>
+          <h3>百分百回收 · 循环利用</h3>
+          <p>具备年处理 3.5 万吨废弃电器电子产品的生产能力，推动工业固废与废旧物资高效再生利用。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 50/50 跨背景拼接实景优势区 -->
+<section class="chooseus-split-section">
+  <div class="container">
+    <div class="chooseus-card reveal">
+      <div class="chooseus-photo-col">
+        <img src="/static/img/about-facility.jpg" alt="{{index .Site "site_name"}}现代化环保拆解车间" loading="lazy">
+        <div class="years-float-badge">
+          <div class="years-float-top">
+            <strong class="tabular"><span data-count="{{yearsSince 2002}}">{{yearsSince 2002}}</span>+</strong>
+            <span>年深耕环保再生<br>创立于 2002 年 9 月</span>
+          </div>
+          <div class="years-float-foot">年处理能力 3.5 万吨 · 120 万台/年</div>
+        </div>
+      </div>
+
+      <div class="chooseus-content-col">
+        <span class="sec-eyebrow">PRODUCTION LINES</span>
+        <h2 class="sec-heading">四大专业生产线<br>规范处置与循环利用</h2>
+        <p class="sec-lead">
+          立足南京市溧水区经济开发区，面向电子制造及各类工业企业提供废旧电器电子产品、工业固废环保处置与高品质再生原料供应。
+        </p>
+
+        <div class="chooseus-4-grid">
+          <div class="choose-prop-item">
+            <div class="choose-prop-icon">
+              <!-- 废旧家电拆解双色图标 -->
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="12" rx="2" fill="currentColor" fill-opacity="0.16"/>
+                <path d="M8 20h8M12 16v4M7 8h4M7 11h2"/>
+              </svg>
+            </div>
+            <div>
+              <h4>废旧家电综合拆解线</h4>
+              <p>核准处理废旧电视机、电脑、冰箱、空调、洗衣机，合计 120 万台/年。</p>
+            </div>
+          </div>
+
+          <div class="choose-prop-item">
+            <div class="choose-prop-icon">
+              <!-- 废线路板 PCB 恢复双色图标 -->
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" fill-opacity="0.16"/>
+                <rect x="9" y="9" width="6" height="6" rx="1"/>
+                <path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>
+              </svg>
+            </div>
+            <div>
+              <h4>废线路板处理线</h4>
+              <p>持 HW49 危险废物经营许可证，核准处理废线路板及覆铜板边角料 2,000 吨/年。</p>
+            </div>
+          </div>
+
+          <div class="choose-prop-item">
+            <div class="choose-prop-icon">
+              <!-- 环保工业固废处理双色图标 -->
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 20h18M4 20V10l5.5 3.5V10L15 13.5V5h5v15" fill="currentColor" fill-opacity="0.16"/>
+                <path d="M3 20h18M4 20V10l5.5 3.5V10L15 13.5V5h5v15"/>
+              </svg>
+            </div>
+            <div>
+              <h4>工业固废处置线</h4>
+              <p>针对工业固体废物、其他废旧物资及报废产品提供环保化安全处置与再生利用。</p>
+            </div>
+          </div>
+
+          <div class="choose-prop-item">
+            <div class="choose-prop-icon">
+              <!-- 电子危废合规联单双色图标 -->
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 3h9l4 4v14H6V3z" fill="currentColor" fill-opacity="0.16"/>
+                <path d="M15 3v4h4M9.5 14l2 2 3.5-4"/>
+              </svg>
+            </div>
+            <div>
+              <h4>其他电器电子及危废处置</h4>
+              <p>严格执行《危险废物转移联单》制度，在电子危险废物处理处置方面具备专业优势。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. 圆形主图再生产品中心（数据 100% 来自 DB Products） -->
+<section class="products-mint-section">
+  <div class="container">
+    <div class="centered-head reveal">
+      <span class="sec-eyebrow">{{if .ProductsCat}}{{.ProductsCat.EnName}}{{else}}PRODUCTS{{end}}</span>
+      <h2 class="sec-heading">{{if .ProductsCat}}{{.ProductsCat.Name}}{{else}}再生产品中心{{end}}</h2>
+      <p class="sec-lead">源自规范拆解与多级光电/物理分选产线，稳定供应高纯度再生 ABS、PE 塑料颗粒及再生金属组件。</p>
+    </div>
+
+    <div class="uthan-products-4">
+      {{range $i, $p := .Products}}
+      <a class="uthan-prod-card reveal reveal-delay-{{add $i 1}}" href="/article/{{$p.ID}}.html">
+        <div class="prod-circle-wrap">
+          <div class="prod-circle-img">
+            <img src="{{if isRealImage $p.CoverImage}}{{$p.CoverImage}}{{else}}/static/img/tech-recycling.jpg{{end}}" alt="{{$p.Title}}" loading="lazy">
+          </div>
+          <div class="prod-circle-icon">
+            {{if hasPrefix $p.Title "金属"}}
+            <!-- 金属再生组件定制双色图标 -->
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.16"/>
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2"/>
+            </svg>
+            {{else}}
+            <!-- 再生塑料粒子定制双色图标 -->
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="8.5" cy="9" r="3" fill="currentColor" fill-opacity="0.22"/>
+              <circle cx="15.5" cy="9" r="3" fill="currentColor" fill-opacity="0.22"/>
+              <circle cx="12" cy="15.5" r="3" fill="currentColor" fill-opacity="0.22"/>
+            </svg>
+            {{end}}
+          </div>
+        </div>
+        <h3>{{$p.Title}}</h3>
+        <p>{{truncate $p.Summary 58}}</p>
+        <span class="prod-more-pill">查看产品详情 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="m9 18 6-6-6-6"/></svg></span>
+      </a>
+      {{end}}
+    </div>
+
+    <div style="text-align:center;margin-top:44px;">
+      <a class="theme-btn btn-outline" href="/products">浏览全部再生产品</a>
+    </div>
+  </div>
+</section>
+
+<!-- 5. 可筛选资质许可与产线实景画廊 -->
+<section class="gallery-section">
+  <div class="container">
+    <div class="gallery-upper reveal">
+      <div>
+        <span class="sec-eyebrow">{{if .HonorsCat}}{{.HonorsCat.EnName}} &amp; FACILITY{{else}}QUALIFICATIONS{{end}}</span>
+        <h2 class="sec-heading">权威资质与实景展示</h2>
+      </div>
+      <div class="filter-tabs" id="galleryFilters">
+        <button type="button" class="filter-tab-btn active" data-filter="all">全部展示</button>
+        <button type="button" class="filter-tab-btn" data-filter="cert">官方资质 ({{len .Honors}})</button>
+        <button type="button" class="filter-tab-btn" data-filter="facility">厂区与自动化产线</button>
+      </div>
+    </div>
+
+    <div class="gallery-3-grid" id="galleryGrid">
+      {{range $i, $h := .Honors}}
+      <a class="gallery-tile is-cert reveal" data-cat="cert" href="/article/{{$h.ID}}.html" data-lightbox="{{$h.CoverImage}}" title="{{$h.Title}}">
+        <img src="{{$h.CoverImage}}" alt="{{$h.Title}}" loading="lazy">
+        <div class="gallery-caption-bar">{{$h.Title}}</div>
+        <div class="gallery-overlay">
+          <div class="gallery-zoom-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35M11 8v6M8 11h6"/></svg></div>
+          <span>官方资质公示</span>
+          <h4>{{$h.Title}}</h4>
+        </div>
+      </a>
+      {{end}}
+
+      <a class="gallery-tile reveal" data-cat="facility" href="/about" data-lightbox="/static/img/tech-recycling.jpg" title="自动化分选产线">
+        <img src="/static/img/tech-recycling.jpg" alt="南京环务自动化分选产线" loading="lazy">
+        <div class="gallery-caption-bar">自动化物理分选产线实景</div>
+        <div class="gallery-overlay">
+          <div class="gallery-zoom-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35M11 8v6M8 11h6"/></svg></div>
+          <span>核心产线实景</span>
+          <h4>自动化物理分选产线</h4>
+        </div>
+      </a>
+
+      <a class="gallery-tile reveal" data-cat="facility" href="/about" data-lightbox="/static/img/banner-2.jpg" title="南京环务溧水厂区实景">
+        <img src="/static/img/banner-2.jpg" alt="南京环务溧水厂区正门" loading="lazy">
+        <div class="gallery-caption-bar">南京市溧水区胜秀路1号厂区</div>
+        <div class="gallery-overlay">
+          <div class="gallery-zoom-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35M11 8v6M8 11h6"/></svg></div>
+          <span>企业园区实景</span>
+          <h4>溧水经济开发区生产基地</h4>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 6. 视差巨幅衬线数据成就区 -->
+<section class="funfact-band">
+  <div class="container">
+    <div class="centered-head reveal" style="margin-bottom:0;">
+      <span class="sec-eyebrow light">ENTERPRISE SCALE</span>
+      <h2 class="sec-heading light">规范运营与核准处理能力一览</h2>
+    </div>
+
+    <div class="funfact-4-grid">
+      <div class="funfact-item reveal">
+        <div class="funfact-icon-circle">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="16" rx="2.5" fill="currentColor" fill-opacity="0.14"/>
+            <path d="M16 3v4M8 3v4M3 10h18"/>
+          </svg>
+        </div>
+        <div>
+          <div class="funfact-num tabular"><span data-count="2002">2002</span></div>
+          <div class="funfact-label">企业创立年份</div>
+        </div>
+      </div>
+
+      <div class="funfact-item reveal reveal-delay-1">
+        <div class="funfact-icon-circle">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" fill="currentColor" fill-opacity="0.14"/>
+            <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="funfact-num tabular"><span data-count="3.5" data-decimals="1">3.5</span>万</div>
+          <div class="funfact-label">年处理能力（吨）</div>
+        </div>
+      </div>
+
+      <div class="funfact-item reveal reveal-delay-2">
+        <div class="funfact-icon-circle">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.5L4.5 5.8v5.7c0 4.8 3.2 9.1 7.5 10.5 4.3-1.4 7.5-5.7 7.5-10.5V5.8L12 2.5z" fill="currentColor" fill-opacity="0.14"/>
+            <path d="M9 12.2l2.2 2.2 4.3-4.6"/>
+          </svg>
+        </div>
+        <div>
+          <div class="funfact-num tabular"><span data-count="120">120</span>万</div>
+          <div class="funfact-label">核准年拆解资格（台）</div>
+        </div>
+      </div>
+
+      <div class="funfact-item reveal reveal-delay-3">
+        <div class="funfact-icon-circle">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 3h9l4 4v14H6V3z" fill="currentColor" fill-opacity="0.14"/>
+            <path d="M15 3v4h4M9 12h6M9 16h4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="funfact-num tabular"><span data-count="{{.NewsTotal}}">{{.NewsTotal}}</span>+</div>
+          <div class="funfact-label">监测与危废公开记录</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. 双栏交互式常见问题 FAQ 手风琴 -->
+<section class="faq-section">
+  <div class="container">
+    <div class="centered-head reveal">
+      <span class="sec-eyebrow">FAQ &amp; COMPLIANCE</span>
+      <h2 class="sec-heading">资质与环保业务常见解答</h2>
+    </div>
+
+    <div class="faq-2-cols">
+      <div class="faq-col" data-faq-col>
+        <div class="faq-item open">
+          <button type="button" class="faq-q">
+            <span>A. 南京环务持有哪几项核心环保处理与经营资质？</span>
+            <span class="faq-toggle-icon">−</span>
+          </button>
+          <div class="faq-a" style="max-height:240px;">
+            <div class="faq-a-inner">公司持有《危险废物经营许可证》（编号 JSNJ0117OOD023-2）、《废弃电器电子产品处理资格证书》（编号 E3201242）、《排污许可证》、《安全生产标准化三级证书》及营业执照，并通过 ISO9001、ISO14001 与 OHSAS18001 体系认证。</div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-q">
+            <span>B. 废弃电器电子产品处理资格涵盖哪些品类与规模？</span>
+            <span class="faq-toggle-icon">+</span>
+          </button>
+          <div class="faq-a">
+            <div class="faq-a-inner">核准处理类别包括废旧电视机（72万台/年）、电脑（20万台/年）、冰箱（10万台/年）、空调（6万台/年）及洗衣机（12万台/年），合计 120 万台/年，年处理总能力达 3.5 万吨。</div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-q">
+            <span>C. 危险废物经营许可证核准处置哪些类别？</span>
+            <span class="faq-toggle-icon">+</span>
+          </button>
+          <div class="faq-a">
+            <div class="faq-a-inner">经南京市生态环境局核准（编号 JSNJ0117OOD023-2），专业处理废线路板及覆铜板边角料（HW49），核准规模 2,000 吨/年，全流程执行《危险废物转移联单》管理。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-col" data-faq-col>
+        <div class="faq-item open">
+          <button type="button" class="faq-q">
+            <span>A. 再生产品中心主要供应哪些再生材料？</span>
+            <span class="faq-toggle-icon">−</span>
+          </button>
+          <div class="faq-a" style="max-height:240px;">
+            <div class="faq-a-inner">主要供应塑料再生类 ABS 颗粒、塑料再生类 PE 颗粒，以及金属再生类硬盘、金属再生类扬声器组件，源自正规拆解产线与洁净造粒工艺，全流程可追溯。</div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-q">
+            <span>B. 如何查阅企业危废经营数据与第三方监测报告？</span>
+            <span class="faq-toggle-icon">+</span>
+          </button>
+          <div class="faq-a">
+            <div class="faq-a-inner">点击“新闻动态”或使用顶部全屏检索搜索“检测 / 危废”，即可在线预览并下载历年按月/按季公开的危废经营数据及雨水、废水、废气、噪声第三方检测 PDF 报告。</div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-q">
+            <span>C. 如何快速预约回收服务或洽谈商务合作？</span>
+            <span class="faq-toggle-icon">+</span>
+          </button>
+          <div class="faq-a">
+            <div class="faq-a-inner">可访问“我要回收”在线平台（rec.njhuanwu.com），或点击页面“预约回收与处置”提交在线留言，亦可直接致电 {{index .Site "contact_phone"}} / {{index .Site "contact_mobile"}}。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. 粘性新闻动态与环境信息公开流（修复 92+ 换行与图标样式） -->
+<section class="news-editorial-section">
+  <div class="container">
+    <div class="editorial-split">
+      <div class="editorial-sticky reveal">
+        <span class="sec-eyebrow">{{if .NewsCat}}{{.NewsCat.EnName}}{{else}}NEWS &amp; DISCLOSURE{{end}}</span>
+        <h2 class="sec-heading">新闻动态与<br>环境信息公开</h2>
+        <p class="sec-lead">按月公开危废经营数据、产废出库台账及季度雨水/废水/废气/噪声监测报告，践行阳光环保责任。</p>
+        <div style="margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;">
+          <a class="theme-btn" href="/news">查看全部公开记录</a>
+          <a class="theme-btn btn-outline" href="/search?q=检测">检索监测报告</a>
+        </div>
+
+        <div class="editorial-tiles">
+          <div class="ed-photo-tile">
+            <img src="/static/img/banner-2.jpg" alt="{{index .Site "site_short_name"}}厂区实景" loading="lazy">
+          </div>
+          <a class="ed-stat-tile" href="/news">
+            <span class="ed-arrow" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M7 7h10v10"/></svg>
+            </span>
+            <div>
+              <div class="ed-stat-num tabular"><span data-count="{{.NewsTotal}}">{{.NewsTotal}}</span><em class="ed-stat-plus" style="font-style:normal;">+</em></div>
+              <div class="ed-stat-label">已公开监测与危废台账记录</div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div class="news-feed-stack">
+        {{range .News}}
+        <a class="news-feed-card reveal" href="/article/{{.ID}}.html">
+          <div class="news-thumb {{if not (isRealImage .CoverImage)}}news-thumb-doc{{end}}">
+            {{if isRealImage .CoverImage}}
+            <img src="{{.CoverImage}}" alt="{{.Title}}" loading="lazy">
+            {{else}}
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 3h9l4 4v14H6V3z" fill="currentColor" fill-opacity="0.16"/>
+              <path d="M15 3v4h4M9 12h6M9 16h4"/>
+            </svg>
+            <span>{{if .Attachments}}{{len .Attachments}} 份PDF{{else}}信息公开{{end}}</span>
+            {{end}}
+          </div>
+          <div>
+            <div class="news-meta-line">
+              <span>{{formatDate .PublishedAt}}</span>
+              {{if .Attachments}}<span class="badge-pdf">含 {{len .Attachments}} 份PDF报告</span>{{end}}
+            </div>
+            <h3 class="news-feed-title">{{.Title}}</h3>
+            <span class="news-feed-more">阅读详情 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="m9 18 6-6-6-6"/></svg></span>
+          </div>
+        </a>
+        {{end}}
+      </div>
+    </div>
+  </div>
+</section>
+{{end}}

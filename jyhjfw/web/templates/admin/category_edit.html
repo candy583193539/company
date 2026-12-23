@@ -1,0 +1,103 @@
+{{define "admin_content"}}
+<form method="post" action="{{adminPath}}/categories/save" id="catForm" data-hotkey-save>
+  <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+  <input type="hidden" name="id" value="{{.Category.ID}}">
+
+  <div class="workbench-grid">
+    <div>
+      <div class="panel">
+        <div class="panel-head"><h2>单页正文内容（仅“单页介绍”类型栏目展示）</h2></div>
+        <div class="editor-toolbar">
+          <button type="button" onclick="cExec('bold')"><b>加粗</b></button>
+          <button type="button" onclick="cExec('formatBlock','<h3>')">小标题</button>
+          <button type="button" onclick="cExec('insertUnorderedList')">列表</button>
+          <button type="button" onclick="toggleCatSrc()" id="catSrcBtn" style="margin-left:auto;">HTML 源码</button>
+        </div>
+        <div id="catRich" class="editor-area" contenteditable="true" style="min-height:300px;">{{safeHTML .Category.Content}}</div>
+        <textarea id="catHtml" name="content" class="form-control" rows="12" style="display:none;border-radius:0 0 8px 8px;font-family:monospace;">{{.Category.Content}}</textarea>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>栏目 SEO 设置</h2></div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>栏目 SEO 标题</label>
+            <input class="form-control" type="text" name="seo_title" value="{{.Category.SEOTitle}}">
+          </div>
+          <div class="form-group">
+            <label>栏目 SEO 关键词</label>
+            <input class="form-control" type="text" name="seo_keywords" value="{{.Category.SEOKeywords}}">
+          </div>
+          <div class="form-group full" style="margin-bottom:0;">
+            <label>栏目 SEO 描述</label>
+            <input class="form-control" type="text" name="seo_description" value="{{.Category.SEODescription}}">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="workbench-side">
+      <div class="inspector-card">
+        <div class="inspector-title">栏目属性</div>
+        <div class="form-group">
+          <label>栏目名称 *</label>
+          <input class="form-control" type="text" name="name" value="{{.Category.Name}}" required>
+        </div>
+        <div class="form-group">
+          <label>URL 路径标识（Slug）*</label>
+          <input class="form-control" type="text" name="slug" value="{{.Category.Slug}}" required>
+        </div>
+        <div class="form-group">
+          <label>上级栏目</label>
+          <select class="form-control" name="parent_id">
+            <option value="0">作为主导航顶级栏目</option>
+            {{range .AllCategories}}
+            {{if and (eq .ParentID 0) (ne .ID $.Category.ID)}}
+            <option value="{{.ID}}" {{if eq $.Category.ParentID .ID}}selected{{end}}>{{.Name}}</option>
+            {{end}}
+            {{end}}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>栏目模型</label>
+          <select class="form-control" name="model_type">
+            <option value="article" {{if eq .Category.ModelType "article"}}selected{{end}}>文章列表（新闻/法规/知识）</option>
+            <option value="gallery" {{if eq .Category.ModelType "gallery"}}selected{{end}}>产品 / 服务图集</option>
+            <option value="honors" {{if eq .Category.ModelType "honors"}}selected{{end}}>资质证书画廊</option>
+            <option value="single" {{if eq .Category.ModelType "single"}}selected{{end}}>单页介绍（关于/文化/联系）</option>
+            <option value="external" {{if eq .Category.ModelType "external"}}selected{{end}}>外部跳转链接</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>外部跳转地址（仅外链栏目）</label>
+          <input class="form-control" type="url" name="external_url" value="{{.Category.ExternalURL}}" placeholder="https://...">
+        </div>
+        <div class="form-group">
+          <label>显示排序（数字越小越靠前）</label>
+          <input class="form-control" type="number" name="sort_order" value="{{.Category.SortOrder}}">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin:10px 0 16px;">
+          <label style="display:flex;align-items:center;gap:6px;font-weight:600;"><input type="checkbox" name="is_visible" value="1" {{if .Category.IsVisible}}checked{{end}}> 在顶部主导航中显示</label>
+          <label style="display:flex;align-items:center;gap:6px;font-weight:600;"><input type="checkbox" name="open_new_tab" value="1" {{if .Category.OpenNewTab}}checked{{end}}> 在新窗口打开</label>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;padding:10px;">保存栏目</button>
+          <a class="btn btn-outline" href="{{adminPath}}/categories">返回</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</form>
+<script>
+let cSrc = false;
+function cExec(cmd, val) { document.getElementById('catRich').focus(); document.execCommand(cmd, false, val || null); }
+function toggleCatSrc() {
+  const ed = document.getElementById('catRich'), ta = document.getElementById('catHtml'), b = document.getElementById('catSrcBtn');
+  if (!cSrc) { ta.value = ed.innerHTML; ed.style.display='none'; ta.style.display='block'; b.textContent='可视化编辑'; cSrc=true; }
+  else { ed.innerHTML = ta.value; ta.style.display='none'; ed.style.display='block'; b.textContent='HTML 源码'; cSrc=false; }
+}
+document.getElementById('catForm').addEventListener('submit', () => {
+  if (!cSrc) document.getElementById('catHtml').value = document.getElementById('catRich').innerHTML;
+});
+</script>
+{{end}}

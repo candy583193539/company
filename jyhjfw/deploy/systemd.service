@@ -1,0 +1,18 @@
+[Unit]
+Description=南京经源环境服务有限公司 Official Website (Go + SQLite)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/www/wwwroot/jyhjfw
+ExecStart=/www/wwwroot/jyhjfw/bin/server-linux-amd64
+Restart=always
+RestartSec=3
+Environment=PORT=8082
+Environment=SITE_URL=https://www.jyhjfw.com
+Environment=ADMIN_PATH=/admin
+Environment=SECURE_COOKIE=true
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

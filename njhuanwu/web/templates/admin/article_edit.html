@@ -1,0 +1,271 @@
+{{define "admin_content"}}
+<form method="post" action="{{adminPath}}/articles/save" id="articleForm" data-hotkey-save>
+  <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+  <input type="hidden" name="id" value="{{.Article.ID}}">
+
+  <div class="workbench-grid">
+    <!-- 左侧 70%：专注写作与排版画布 -->
+    <div>
+      <div class="panel" style="padding:22px 24px;">
+        <input class="title-input" type="text" name="title" id="titleInp" value="{{.Article.Title}}" required placeholder="在此输入文章 / 产品 / 监测报告标题...">
+
+        <div style="margin-top:16px;">
+          <div class="editor-toolbar">
+            <button type="button" onclick="execCmd('bold')"><b>加粗</b></button>
+            <button type="button" onclick="execCmd('italic')"><i>斜体</i></button>
+            <button type="button" onclick="execCmd('formatBlock','<h3>')">小标题</button>
+            <button type="button" onclick="execCmd('insertUnorderedList')">列表</button>
+            <button type="button" onclick="insertLink()">插入链接</button>
+            <button type="button" onclick="triggerUpload('body_img')">插图</button>
+            <button type="button" onclick="triggerUpload('body_file')" style="border-color:var(--accent);background:var(--accent-soft);">上传附件（可多选）</button>
+            <button type="button" onclick="toggleSource()" id="srcToggleBtn" style="margin-left:auto;">HTML 源码</button>
+          </div>
+          <div id="uploadStatus" role="status" aria-live="polite"></div>
+          <div id="richEditor" class="editor-area" contenteditable="true">{{safeHTML .Article.Content}}</div>
+          <textarea id="htmlSource" name="content" class="form-control" rows="16" style="display:none;border-radius:0 0 8px 8px;font-family:monospace;">{{.Article.Content}}</textarea>
+        </div>
+
+        <div class="form-group" style="margin-top:18px;margin-bottom:0;">
+          <label>摘要简介</label>
+          <textarea class="form-control" name="summary" id="summaryInp" rows="2" placeholder="监测报告请填写企业、报告期间和附件内容。留空时，有附件按文件名生成，其他内容从正文提取。">{{.Article.Summary}}</textarea>
+        </div>
+      </div>
+
+      <!-- SEO 优化与实时百度预览 -->
+      <div class="panel">
+        <div class="panel-head" style="margin-bottom:12px;">
+          <h2>搜索引擎 SEO 优化（可选）</h2>
+          <span style="font-size:12px;color:var(--muted);">支持快捷键 Ctrl/Cmd + S 快速保存</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>自定义 SEO 标题</label>
+            <input class="form-control" type="text" name="seo_title" id="seoTitleInp" value="{{.Article.SEOTitle}}" placeholder="留空自动使用文章标题">
+          </div>
+          <div class="form-group">
+            <label>SEO 关键词（英文逗号分隔）</label>
+            <input class="form-control" type="text" name="seo_keywords" value="{{.Article.SEOKeywords}}" placeholder="例如：危废数据公开,雨水检测报告">
+          </div>
+          <div class="form-group full" style="margin-bottom:4px;">
+            <label>SEO 描述</label>
+            <input class="form-control" type="text" name="seo_description" id="seoDescInp" value="{{.Article.SEODescription}}" placeholder="留空自动使用上方摘要">
+          </div>
+        </div>
+        <div class="seo-preview">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">百度搜索结果预览</div>
+          <div class="seo-preview-title" id="seoPrevTitle">{{if .Article.SEOTitle}}{{.Article.SEOTitle}}{{else if .Article.Title}}{{.Article.Title}}{{else}}请输入标题查看搜索效果{{end}} - {{index .Site "site_short_name"}}</div>
+          <div class="seo-preview-url">{{index .Site "site_url"}}/article/{{if gt .Article.ID 0}}{{.Article.ID}}{{else}}new{{end}}.html</div>
+          <div class="seo-preview-desc" id="seoPrevDesc">{{if .Article.SEODescription}}{{.Article.SEODescription}}{{else if .Article.Summary}}{{.Article.Summary}}{{else}}摘要内容将展示在这里，建议控制在 80~140 字以内以提升点击率。{{end}}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧 30%：固定属性与发布操作栏 -->
+    <aside class="workbench-side">
+      <div class="inspector-card">
+        <div class="inspector-title">发布设置</div>
+        <div class="form-group">
+          <label>所属栏目 *</label>
+          <select class="form-control" name="category_id" required>
+            <option value="" disabled {{if eq .Article.CategoryID 0}}selected{{end}}>请选择发布栏目</option>
+            {{range .Categories}}
+            {{if and (ne .ModelType "single") (ne .ModelType "external")}}
+            <option value="{{.ID}}" {{if eq $.Article.CategoryID .ID}}selected{{end}}>{{.Name}}{{if eq .Slug "news"}}（含环境信息公开）{{end}}</option>
+            {{end}}
+            {{end}}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>发布状态</label>
+          <select class="form-control" name="status">
+            <option value="1" {{if eq .Article.Status 1}}selected{{end}}>立即发布（前台可见）</option>
+            <option value="0" {{if eq .Article.Status 0}}selected{{end}}>保存为草稿</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>发布日期时间</label>
+          <input class="form-control" type="datetime-local" name="published_at" value="{{.PubDateStr}}">
+        </div>
+        <div class="form-group">
+          <label>发布机构 / 作者</label>
+          <input class="form-control" type="text" name="author" value="{{.Article.Author}}" placeholder="{{index .Site "site_short_name"}}">
+        </div>
+        <div style="display:flex;gap:16px;margin:10px 0 16px;">
+          <label style="display:flex;align-items:center;gap:6px;font-weight:600;cursor:pointer;">
+            <input type="checkbox" name="is_pinned" value="1" {{if .Article.IsPinned}}checked{{end}}> 列表置顶
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-weight:600;cursor:pointer;">
+            <input type="checkbox" name="is_featured" value="1" {{if .Article.IsFeatured}}checked{{end}}> 推荐展示
+          </label>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;padding:10px;">保存发布</button>
+          <a class="btn btn-outline" href="{{adminPath}}/articles">返回</a>
+        </div>
+        {{if gt .Article.ID 0}}
+        <a class="btn btn-outline btn-sm" style="width:100%;margin-top:8px;" href="/article/{{.Article.ID}}.html" target="_blank">在新窗口预览正文 ↗</a>
+        {{end}}
+      </div>
+
+      <div class="inspector-card">
+        <div class="inspector-title">
+          <span>封面缩略图</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="triggerUpload('cover')">本地上传</button>
+        </div>
+        <div class="cover-preview-box" id="coverPreviewBox">
+          {{if and .Article.CoverImage (ne .Article.CoverImage "/public/plugins/Ueditor/dialogs/attachment/fileTypeImages/icon_pdf.gif")}}
+          <img src="{{.Article.CoverImage}}" alt="封面预览" onerror="this.replaceWith('暂无封面预览')">
+          {{else}}
+          <span>未设置封面图</span>
+          {{end}}
+        </div>
+        <input class="form-control" type="text" name="cover_image" id="coverInput" value="{{.Article.CoverImage}}" placeholder="/uploads/allimg/..." oninput="updateCoverPreview(this.value)">
+      </div>
+    </aside>
+  </div>
+</form>
+
+<input type="file" id="hiddenUploader" style="display:none;">
+<script>
+const CSRF = "{{.CSRF}}";
+const ADMIN_PATH = "{{adminPath}}";
+const SITE_SHORT = "{{index .Site "site_short_name"}}";
+let uploadMode = 'cover';
+let sourceMode = false;
+let uploading = false;
+let insertRange = null;
+
+function execCmd(cmd, val) {
+  document.getElementById('richEditor').focus();
+  document.execCommand(cmd, false, val || null);
+}
+function insertLink() {
+  const url = prompt('请输入链接地址（如 https://...）：');
+  if (url) execCmd('createLink', url);
+}
+function updateCoverPreview(url) {
+  const box = document.getElementById('coverPreviewBox');
+  box.textContent = '未设置封面图';
+  if (!url || url === "/public/plugins/Ueditor/dialogs/attachment/fileTypeImages/icon_pdf.gif") return;
+  const img = new Image();
+  img.alt = '封面预览';
+  img.onerror = () => img.replaceWith('暂无封面预览');
+  img.src = url;
+  box.replaceChildren(img);
+}
+function updateSEOPreview() {
+  const t = document.getElementById('seoTitleInp').value.trim() || document.getElementById('titleInp').value.trim() || '请输入标题';
+  const d = document.getElementById('seoDescInp').value.trim() || document.getElementById('summaryInp').value.trim() || '摘要内容将自动展示于搜索引擎结果页。';
+  document.getElementById('seoPrevTitle').textContent = t + ' - ' + SITE_SHORT;
+  document.getElementById('seoPrevDesc').textContent = d;
+}
+['titleInp','seoTitleInp','summaryInp','seoDescInp'].forEach(id => {
+  document.getElementById(id)?.addEventListener('input', updateSEOPreview);
+});
+
+function toggleSource() {
+  const ed = document.getElementById('richEditor');
+  const ta = document.getElementById('htmlSource');
+  const btn = document.getElementById('srcToggleBtn');
+  if (!sourceMode) {
+    ta.value = ed.innerHTML;
+    ed.style.display = 'none'; ta.style.display = 'block';
+    btn.textContent = '可视化编辑'; sourceMode = true;
+  } else {
+    ed.innerHTML = ta.value;
+    ta.style.display = 'none'; ed.style.display = 'block';
+    btn.textContent = 'HTML 源码'; sourceMode = false;
+  }
+}
+
+document.getElementById('articleForm').addEventListener('submit', (event) => {
+  if (uploading) { event.preventDefault(); return; }
+  if (!sourceMode) document.getElementById('htmlSource').value = document.getElementById('richEditor').innerHTML;
+});
+
+function triggerUpload(mode) {
+  if (uploading) return;
+  uploadMode = mode;
+  const editor = document.getElementById('richEditor');
+  const sel = window.getSelection();
+  insertRange = sel.rangeCount && editor.contains(sel.getRangeAt(0).commonAncestorContainer)
+    ? sel.getRangeAt(0).cloneRange() : null;
+  const input = document.getElementById('hiddenUploader');
+  input.multiple = mode === 'body_file';
+  input.value = '';
+  input.click();
+}
+
+function appendUploads(markup) {
+  if (sourceMode) {
+    document.getElementById('htmlSource').value += markup;
+    return;
+  }
+  const editor = document.getElementById('richEditor');
+  editor.focus();
+  const range = insertRange || document.createRange();
+  if (!insertRange || !editor.contains(range.commonAncestorContainer)) {
+    range.selectNodeContents(editor);
+    range.collapse(false);
+  }
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  if (!document.execCommand('insertHTML', false, markup)) {
+    editor.insertAdjacentHTML('beforeend', markup);
+  }
+}
+
+document.getElementById('hiddenUploader').addEventListener('change', async (event) => {
+  const files = Array.from(event.target.files);
+  if (!files.length || uploading) return;
+  const progress = document.getElementById('uploadStatus');
+  const save = document.querySelector('#articleForm button[type="submit"]');
+  const inserted = document.createElement('div');
+  const failures = [];
+  uploading = true;
+  save.disabled = true;
+  try {
+    for (const [index, file] of files.entries()) {
+      progress.textContent = '正在上传 ' + (index + 1) + '/' + files.length + '：' + file.name;
+      try {
+        const form = new FormData();
+        form.append('file', file);
+        const response = await fetch(ADMIN_PATH + '/upload', {
+          method: 'POST', headers: {'X-CSRF-Token': CSRF}, body: form
+        });
+        const data = await response.json();
+        if (!response.ok || !data.ok) throw new Error(data.message || '上传失败');
+        if (uploadMode === 'cover') {
+          document.getElementById('coverInput').value = data.url;
+          updateCoverPreview(data.url);
+          continue;
+        }
+        const image = uploadMode === 'body_img' && data.is_image;
+        const item = document.createElement(image ? 'img' : 'a');
+        if (image) {
+          item.src = data.url;
+          item.alt = data.original_name;
+        } else {
+          item.href = data.url;
+          item.textContent = data.original_name;
+          item.target = '_blank';
+          item.rel = 'noopener';
+        }
+        const paragraph = document.createElement('p');
+        paragraph.append(item);
+        inserted.append(paragraph);
+      } catch (error) {
+        failures.push(file.name + '（' + error.message + '）');
+      }
+    }
+    if (inserted.childElementCount) appendUploads(inserted.innerHTML);
+    progress.textContent = '已上传 ' + (files.length - failures.length) + '/' + files.length + ' 个文件。'
+      + (failures.length ? '请重新选择上传失败的文件：' + failures.join('、') : '');
+  } finally {
+    uploading = false;
+    save.disabled = false;
+  }
+});
+</script>
+{{end}}

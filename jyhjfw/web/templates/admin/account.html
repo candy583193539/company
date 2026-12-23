@@ -1,0 +1,47 @@
+{{define "admin_content"}}
+<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:22px;">
+  <div class="panel">
+    <div class="panel-head"><h2>修改管理员信息与密码</h2></div>
+    <form method="post" action="{{adminPath}}/account">
+      <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+      <div class="form-group">
+        <label>登录账号</label>
+        <input class="form-control" value="{{.Admin.Username}}" disabled>
+      </div>
+      <div class="form-group">
+        <label>显示名称</label>
+        <input class="form-control" name="display_name" value="{{.Admin.DisplayName}}">
+      </div>
+      <div class="form-group">
+        <label>当前原密码（修改密码时必填）</label>
+        <input class="form-control" type="password" name="old_password">
+      </div>
+      <div class="form-group">
+        <label>新密码（至少8位，留空则不修改）</label>
+        <input class="form-control" type="password" name="new_password" minlength="8">
+      </div>
+      <button type="submit" class="btn btn-primary">更新安全设置</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>安全审计与操作日志</h2></div>
+    <table class="tbl">
+      <thead><tr><th>时间</th><th>账号</th><th>操作</th><th>详情</th><th>IP</th></tr></thead>
+      <tbody>
+        {{range .Logs}}
+        <tr>
+          <td style="white-space:nowrap;">{{formatDateTime .CreatedAt}}</td>
+          <td>{{.Username}}</td>
+          <td><span class="pill pill-muted">{{.Action}}</span></td>
+          <td>{{truncate .Detail 36}}</td>
+          <td>{{.IP}}</td>
+        </tr>
+        {{else}}
+        <tr><td colspan="5" style="text-align:center;color:var(--muted);">暂无日志</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{end}}

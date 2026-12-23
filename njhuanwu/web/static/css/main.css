@@ -1,0 +1,1964 @@
+/* ==========================================================================
+   南京环务资源再生科技有限公司 (njhuanwu)
+   深度融合 Uthan (m5ry512938) × Wastbin (57458636) 生态环保编辑感官网体系
+   色彩体系：明黄主色、暖炭色深底与浅象牙色背景
+   排版体系：衬线标题（Editorial Serif）× 现代无衬线正文（Clean Sans）
+   ========================================================================== */
+
+:root {
+  --accent: #e5e600;
+  --accent-ink: #626200;
+  --emerald-dark: #303026;
+  --forest: #222219;
+  --pine: #303026;
+  --teal: #444432;
+  --lime: var(--accent);
+  --lime-hover: var(--accent);
+
+  --mint-bg: #F8F8F2;
+  --sage-box: #F3F3DA;
+  --sage-line: #E2E2D6;
+  --white: #FFFFFF;
+  --ink: #24241D;
+  --nav-ink: #303026;
+  --body: #56564C;
+  --muted: #69695F;
+
+  --font-serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, "Times New Roman", serif;
+  --font-sans: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --radius-btn: 6px;
+  --radius-card: 10px;
+  --radius-lg: 14px;
+  --shadow-card: 0 8px 34px rgba(34, 34, 25, 0.06);
+  --shadow-hover: 0 18px 46px rgba(34, 34, 25, 0.13);
+  --container: 1220px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--body);
+  background: var(--white);
+  line-height: 1.78;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img { max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; transition: all 0.35s var(--ease); }
+button { font-family: inherit; }
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 24px;
+  position: relative;
+  z-index: 2;
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* 顶部阅读进度条 */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent-ink), var(--lime));
+  z-index: 1600;
+  transition: width 70ms linear;
+}
+
+/* ==================== 动效关键帧 ==================== */
+@keyframes fadeInDown {
+  from { transform: translateY(-100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes kenBurns {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.12); }
+}
+@keyframes ripplePulse {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+/* ==================== 通用编辑感标题与 Uthan 扫光按钮 ==================== */
+.sec-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  margin-bottom: 14px;
+}
+.sec-eyebrow.light { color: var(--lime-hover); }
+
+.sec-heading {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(30px, 3.6vw, 48px);
+  font-weight: 600;
+  line-height: 1.22;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.sec-heading.light { color: var(--white); }
+
+.sec-lead {
+  margin: 18px 0 0;
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: var(--body);
+}
+.sec-lead.light { color: rgba(255, 255, 255, 0.8); }
+
+/* Uthan 标志性扫光主按钮 (.theme-btn) */
+.theme-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 15px 30px;
+  border-radius: var(--radius-btn);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border: 1.5px solid var(--accent);
+  background: var(--accent);
+  color: var(--ink);
+  overflow: hidden;
+  z-index: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.35s var(--ease), border-color 0.35s var(--ease), transform 0.3s var(--ease);
+}
+.theme-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100%;
+  background: var(--forest);
+  z-index: -1;
+  transition: width 0.4s var(--ease);
+}
+.theme-btn:hover::before { width: 100%; }
+.theme-btn:hover {
+  border-color: var(--forest);
+  color: var(--white);
+  transform: translateY(-2px);
+}
+
+.theme-btn.btn-outline {
+  background: transparent;
+  color: var(--accent-ink);
+  border-color: var(--accent-ink);
+}
+.theme-btn.btn-outline::before { background: var(--accent); }
+.theme-btn.btn-outline:hover { color: var(--ink); border-color: var(--accent-ink); }
+
+.theme-btn.btn-white {
+  background: var(--white);
+  color: var(--accent-ink);
+  border-color: var(--white);
+}
+.theme-btn.btn-white::before { background: var(--lime); }
+.theme-btn.btn-white:hover { color: var(--ink); border-color: var(--lime); }
+
+.theme-btn.btn-glass {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--white);
+  border-color: rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(8px);
+}
+.theme-btn.btn-glass::before { background: var(--white); }
+.theme-btn.btn-glass:hover { color: var(--forest); border-color: var(--white); }
+
+/* ==================== 1. Uthan 顶部深色通栏 + 纯白优雅导航头 ==================== */
+.header-top {
+  background: var(--emerald-dark);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 13px;
+  position: relative;
+  z-index: 140;
+}
+.header-top-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.top-left-info {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.top-info-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.top-info-chip svg { color: var(--lime-hover); flex-shrink: 0; }
+.top-right-group {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.top-divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.22);
+}
+.top-right-group a:hover { color: var(--lime-hover); }
+
+/* 纯白主导航栏：天然契合南京环务白底 Logo，带 Uthan 底部弧形托底 */
+.main-header {
+  position: relative;
+  z-index: 135;
+  background: var(--white);
+  border-bottom: 1px solid var(--sage-line);
+  transition: box-shadow 0.35s var(--ease);
+}
+.main-header.is-sticky {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  box-shadow: 0 8px 30px rgba(48, 48, 38, 0.09);
+  animation: fadeInDown 0.4s var(--ease);
+}
+.header-lower-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 92px;
+  transition: min-height 0.3s var(--ease);
+}
+.main-header.is-sticky .header-lower-inner { min-height: 76px; }
+
+.logo-box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 0;
+  flex-shrink: 0;
+}
+.logo-box img {
+  height: 40px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+/* Uthan 标志性 Logo 下沿白色弧形垂饰 */
+.logo-arc {
+  position: absolute;
+  left: -14px;
+  bottom: -24px;
+  width: 210px;
+  height: 18px;
+  pointer-events: none;
+  color: var(--white);
+  transition: opacity 0.25s ease;
+}
+.main-header.is-sticky .logo-arc { opacity: 0; }
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.nav-item { position: relative; }
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 11px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--nav-ink);
+  white-space: nowrap;
+}
+.nav-link:hover,
+.nav-item.active > .nav-link {
+  color: var(--accent-ink);
+}
+
+/* Uthan 深色下拉菜单 */
+.nav-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 210px;
+  background: var(--forest);
+  border-radius: 0 0 6px 6px;
+  box-shadow: 0 18px 40px rgba(48, 48, 38, 0.25);
+  padding: 6px 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+  transition: all 0.35s var(--ease);
+  z-index: 180;
+}
+.nav-item:hover .nav-dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.nav-dropdown a {
+  display: block;
+  padding: 11px 22px;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.nav-dropdown a:last-child { border-bottom: none; }
+.nav-dropdown a:hover {
+  background: var(--accent);
+  color: var(--ink);
+  padding-left: 28px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.icon-circle-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--sage-line);
+  background: var(--mint-bg);
+  color: var(--accent-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+}
+.icon-circle-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.drawer-dot {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--lime);
+}
+.header-quote-btn {
+  padding: 12px 24px;
+  font-size: 14.5px;
+}
+.mobile-menu-btn {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--sage-line);
+  background: var(--mint-bg);
+  color: var(--forest);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* ==================== 2. 居中编辑感全幅 Hero 轮播 (Uthan × Wastbin) ==================== */
+.hero-carousel {
+  position: relative;
+  min-height: 640px;
+  background: var(--forest);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 110px 0 135px;
+  text-align: center;
+}
+.hero-slides {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease);
+}
+.hero-slide.active { opacity: 1; }
+.hero-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+.hero-slide.active img {
+  animation: kenBurns 8s linear forwards;
+}
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(34, 34, 25, 0.62) 0%, rgba(48, 48, 38, 0.72) 55%, rgba(34, 34, 25, 0.84) 100%);
+}
+
+.hero-center-box {
+  position: relative;
+  z-index: 3;
+  max-width: 820px;
+  margin: 0 auto;
+  color: var(--white);
+}
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 99px;
+  background: rgba(229, 230, 0, 0.16);
+  border: 1px solid rgba(229, 230, 0, 0.4);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--lime-hover);
+  margin-bottom: 22px;
+}
+.hero-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(32px, 4vw, 54px);
+  font-weight: 600;
+  line-height: 1.22;
+  color: var(--white);
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+.hero-sub {
+  margin: 20px auto 34px;
+  max-width: 640px;
+  font-size: clamp(15.5px, 1.4vw, 18px);
+  line-height: 1.82;
+  color: rgba(255, 255, 255, 0.88);
+}
+.hero-btns {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* Uthan 60x60 圆形左右轮播箭头 */
+.hero-side-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--white);
+  font-size: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: all 0.35s var(--ease);
+}
+.hero-side-arrow:hover {
+  color: var(--ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.hero-side-arrow.prev { left: 40px; }
+.hero-side-arrow.next { right: 40px; }
+
+/* Wastbin 底部微亮点 */
+.hero-meta-bar {
+  position: relative;
+  z-index: 4;
+  margin-top: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.hero-star {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+}
+.hero-star svg { color: var(--lime); }
+
+/* 底部有机生态曲线过渡波浪 */
+.hero-wave-divider {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  z-index: 4;
+  line-height: 0;
+  pointer-events: none;
+}
+.hero-wave-divider svg {
+  width: 100%;
+  height: 54px;
+  display: block;
+}
+
+/* ==================== 3. Uthan 经典 2+1 错落浮动白卡关于区 (#FFFFFF) ==================== */
+.about-stagger-section {
+  background: var(--white);
+  padding: 118px 0 110px;
+  position: relative;
+}
+.about-stagger-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 56px;
+  align-items: center;
+}
+.about-copy-col .sec-lead { margin-bottom: 32px; }
+
+.stagger-cards-wrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+  align-items: center;
+}
+.stagger-bg-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240px;
+  height: 240px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(155, 155, 0, 0.09);
+  pointer-events: none;
+}
+.stagger-col-left {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.uthan-feature-card {
+  position: relative;
+  z-index: 2;
+  background: var(--white);
+  border-radius: var(--radius-card);
+  padding: 46px 26px 40px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+.uthan-feature-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-hover);
+}
+.uthan-icon-box {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 22px;
+  border-radius: 10px;
+  background: var(--sage-box);
+  color: var(--accent-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  z-index: 1;
+  transition: color 0.35s var(--ease);
+}
+.uthan-icon-box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scale(0);
+  border-radius: 10px;
+  z-index: -1;
+  transition: transform 0.4s var(--ease);
+}
+.uthan-feature-card:hover .uthan-icon-box { color: var(--ink); }
+.uthan-feature-card:hover .uthan-icon-box::before { transform: scale(1); }
+
+.uthan-feature-card h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.uthan-feature-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--body);
+}
+
+/* ==================== 4. Uthan 50/50 跨背景拼接实景优势区 ==================== */
+.chooseus-split-section {
+  position: relative;
+  padding: 20px 0 0;
+}
+.chooseus-split-section::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  bottom: 0;
+  background: var(--mint-bg);
+  z-index: 0;
+}
+.chooseus-card {
+  position: relative;
+  z-index: 2;
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 0.96fr 1.04fr;
+}
+.chooseus-photo-col {
+  position: relative;
+  min-height: 480px;
+}
+.chooseus-photo-col img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* Wastbin 24+ 深浅双段角标 */
+.years-float-badge {
+  position: absolute;
+  left: 28px;
+  bottom: 28px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--pine);
+  color: var(--white);
+  box-shadow: 0 14px 34px rgba(34, 34, 25, 0.35);
+  min-width: 220px;
+}
+.years-float-top {
+  padding: 18px 22px 14px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.years-float-top strong {
+  font-family: var(--font-serif);
+  font-size: 46px;
+  line-height: 1;
+  color: var(--white);
+}
+.years-float-top span {
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.82);
+}
+.years-float-foot {
+  background: var(--lime);
+  color: var(--ink);
+  padding: 9px 22px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.chooseus-content-col {
+  padding: 58px 54px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.chooseus-4-grid {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 26px;
+}
+.choose-prop-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.choose-prop-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--sage-box);
+  color: var(--accent-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.35s var(--ease);
+}
+.choose-prop-item:hover .choose-prop-icon {
+  background: var(--accent);
+  color: var(--ink);
+  transform: scale(1.06);
+}
+.choose-prop-item h4 {
+  margin: 0 0 4px;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.choose-prop-item p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.62;
+  color: var(--body);
+}
+
+/* ==================== 5. Uthan 圆形主图产品展示区 （浅色背景） ==================== */
+.products-mint-section {
+  background: var(--mint-bg);
+  padding: 118px 0 120px;
+}
+.centered-head {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 56px;
+}
+.uthan-products-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 26px;
+}
+.uthan-prod-card {
+  background: var(--white);
+  border-radius: var(--radius-card);
+  padding: 36px 22px 34px;
+  text-align: center;
+  box-shadow: 0 6px 26px rgba(48, 48, 38, 0.04);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.38s var(--ease), box-shadow 0.38s var(--ease);
+}
+.uthan-prod-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-card);
+}
+.prod-circle-wrap {
+  position: relative;
+  margin-bottom: 42px;
+}
+.prod-circle-img {
+  width: 176px;
+  height: 176px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 6px solid var(--mint-bg);
+  background: var(--white);
+}
+.prod-circle-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s var(--ease);
+}
+.uthan-prod-card:hover .prod-circle-img img { transform: scale(1.08); }
+
+.prod-circle-icon {
+  position: absolute;
+  left: 50%;
+  bottom: -28px;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  background: var(--sage-box);
+  color: var(--accent-ink);
+  border: 4px solid var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  z-index: 2;
+  transition: color 0.35s var(--ease);
+}
+.prod-circle-icon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scale(0);
+  z-index: -1;
+  transition: transform 0.35s var(--ease);
+}
+.uthan-prod-card:hover .prod-circle-icon { color: var(--ink); }
+.uthan-prod-card:hover .prod-circle-icon::before { transform: scale(1); }
+
+.uthan-prod-card h3 {
+  margin: 0 0 10px;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+  transition: color 0.3s ease;
+}
+.uthan-prod-card:hover h3 { color: var(--accent-ink); }
+.uthan-prod-card p {
+  margin: 0 0 22px;
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: var(--body);
+  flex: 1;
+}
+.prod-more-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 6px 14px;
+  border-radius: 99px;
+  transition: all 0.3s var(--ease);
+}
+.uthan-prod-card:hover .prod-more-pill {
+  background: var(--sage-box);
+  color: var(--accent-ink);
+}
+
+/* ==================== 6. Uthan 可筛选资质与实景画廊 (#FFFFFF) ==================== */
+.gallery-section {
+  background: var(--white);
+  padding: 118px 0 116px;
+}
+.gallery-upper {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 46px;
+}
+.filter-tabs {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.filter-tab-btn {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 6px 2px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+.filter-tab-btn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  background: var(--accent);
+  transition: width 0.35s var(--ease);
+}
+.filter-tab-btn:hover,
+.filter-tab-btn.active { color: var(--accent-ink); }
+.filter-tab-btn.active::after { width: 100%; }
+
+.gallery-3-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 26px;
+}
+.gallery-tile {
+  position: relative;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--accent-ink);
+  aspect-ratio: 4/3;
+  display: block;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+}
+.gallery-tile.is-hidden { display: none; }
+.gallery-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s var(--ease), opacity 0.45s var(--ease);
+}
+.gallery-tile.is-cert img {
+  object-fit: contain;
+  background: #FBFBF7;
+  padding: 16px;
+}
+.gallery-tile:hover img {
+  transform: scale(1.06);
+  opacity: 0.14;
+}
+.gallery-overlay {
+  position: absolute;
+  inset: 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--white);
+  opacity: 0;
+  transform: translateY(14px);
+  transition: all 0.4s var(--ease);
+}
+.gallery-tile:hover .gallery-overlay {
+  opacity: 1;
+  transform: translateY(0);
+}
+.gallery-zoom-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  margin-bottom: 14px;
+}
+.gallery-overlay span {
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lime-hover);
+  font-weight: 700;
+}
+.gallery-overlay h4 {
+  margin: 6px 0 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--white);
+}
+.gallery-caption-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 11px 16px;
+  background: linear-gradient(transparent, rgba(34, 34, 25, 0.82));
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 600;
+  transition: opacity 0.3s ease;
+}
+.gallery-tile:hover .gallery-caption-bar { opacity: 0; }
+
+/* ==================== 7. Uthan 大字衬线数据成就区 (Fun Facts Parallax Band) ==================== */
+.funfact-band {
+  position: relative;
+  padding: 112px 0;
+  background-color: var(--pine);
+  background-image: url('/static/img/inner-hero.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  color: var(--white);
+}
+.funfact-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(34, 34, 25, 0.84);
+}
+.funfact-4-grid {
+  margin-top: 52px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 28px;
+}
+.funfact-item {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.funfact-icon-circle {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--accent-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2);
+}
+.funfact-num {
+  font-family: var(--font-serif);
+  font-size: clamp(36px, 3.6vw, 52px);
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--white);
+  white-space: nowrap;
+}
+.funfact-label {
+  margin-top: 6px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.84);
+  white-space: nowrap;
+}
+
+/* ==================== 8. Wastbin 双栏交互式 FAQ 手风琴 (#FFFFFF) ==================== */
+.faq-section {
+  background: var(--white);
+  padding: 112px 0;
+}
+.faq-2-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.faq-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.faq-item {
+  background: var(--mint-bg);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--sage-line);
+  overflow: hidden;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.faq-item.open {
+  border-color: var(--accent-ink);
+  box-shadow: 0 8px 26px rgba(88, 88, 41, 0.08);
+}
+.faq-q {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 20px 24px;
+  text-align: left;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+}
+.faq-item.open .faq-q { color: var(--accent-ink); }
+.faq-toggle-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--accent-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: all 0.28s var(--ease);
+}
+.faq-item.open .faq-toggle-icon {
+  background: var(--accent);
+  color: var(--ink);
+}
+.faq-a {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s var(--ease);
+}
+.faq-a-inner {
+  padding: 0 24px 22px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--body);
+}
+
+/* ==================== 9. Wastbin 粘性左栏 + 环境信息公开流 (#F0F7F7) ==================== */
+.news-editorial-section {
+  background: var(--mint-bg);
+  padding: 112px 0;
+}
+.editorial-split {
+  display: grid;
+  grid-template-columns: 0.86fr 1.14fr;
+  gap: 44px;
+  align-items: start;
+}
+.editorial-sticky {
+  position: sticky;
+  top: 98px;
+}
+.editorial-tiles {
+  margin-top: 30px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.ed-photo-tile {
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 1/1.05;
+  box-shadow: 0 8px 24px rgba(48, 48, 38, 0.08);
+}
+.ed-photo-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ed-stat-tile {
+  border-radius: 12px;
+  background: var(--emerald-dark);
+  color: var(--white);
+  padding: 26px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 10px 28px rgba(34, 34, 25, 0.16);
+}
+.ed-stat-tile:hover {
+  background: var(--accent-ink);
+  transform: translateY(-4px);
+}
+.ed-arrow {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--lime-hover);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-end;
+}
+.ed-stat-num {
+  font-family: var(--font-serif);
+  font-size: 46px;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  color: var(--white);
+  white-space: nowrap;
+  margin-top: 16px;
+}
+.ed-stat-plus {
+  font-size: 30px;
+  color: var(--lime-hover);
+  font-weight: 600;
+}
+.ed-stat-label {
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.82);
+  margin-top: 10px;
+  line-height: 1.5;
+  display: block;
+}
+
+.news-feed-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.news-feed-card {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 4px 20px rgba(48, 48, 38, 0.04);
+  display: grid;
+  grid-template-columns: 124px 1fr;
+  gap: 18px;
+  align-items: center;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.news-feed-card:hover {
+  transform: translateX(5px);
+  box-shadow: var(--shadow-card);
+}
+.news-thumb {
+  height: 90px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--sage-box);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-ink);
+}
+.news-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.news-thumb-doc { gap: 5px; text-align: center; padding: 8px; }
+.news-thumb-doc span { font-size: 11px; font-weight: 700; color: var(--forest); }
+.news-meta-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.badge-pdf {
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: var(--sage-box);
+  color: var(--accent-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.news-feed-title {
+  margin: 0 0 8px;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.news-feed-card:hover .news-feed-title { color: var(--accent-ink); }
+.news-feed-more {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+
+/* ==================== 10. Uthan 视差 CTA 横幅 + 顶部弧形徽标页脚 (#1D4A34 / #183D2B) ==================== */
+.cta-parallax-band {
+  position: relative;
+  padding: 98px 0 130px;
+  background-color: var(--forest);
+  background-image: url('/static/img/tech-recycling.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  color: var(--white);
+}
+.cta-parallax-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(34, 34, 25, 0.78);
+}
+.cta-split-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.links-bar {
+  background: var(--white);
+  border-top: 1px solid var(--sage-line);
+  padding: 16px 0;
+}
+.links-inner {
+  display: flex;
+  align-items: center;
+  gap: 14px 24px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+}
+.links-label { font-weight: 700; color: var(--forest); }
+.links-inner a { color: var(--body); }
+.links-inner a:hover { color: var(--accent-ink); }
+
+.main-footer {
+  position: relative;
+  background: var(--emerald-dark);
+  color: rgba(255, 255, 255, 0.82);
+  padding-top: 68px;
+}
+.footer-brand-heading {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--white);
+  line-height: 1.35;
+}
+.footer-brand-sub {
+  margin: 0 0 16px;
+  font-size: 12.5px;
+  color: var(--lime-hover);
+  letter-spacing: 0.04em;
+}
+
+.footer-4-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.7fr 0.7fr 1.25fr;
+  gap: 36px;
+  padding-bottom: 58px;
+}
+.footer-col-title {
+  margin: 0 0 20px;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--white);
+}
+.footer-blurb {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.76);
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.footer-hotline {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 13.5px;
+}
+.footer-hotline strong { color: var(--lime-hover); }
+
+.footer-links-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.footer-links-list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+}
+.footer-links-list a::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lime);
+  flex-shrink: 0;
+}
+.footer-links-list a:hover {
+  color: var(--lime-hover);
+  transform: translateX(4px);
+}
+
+.footer-inquiry-grid {
+  display: grid;
+  grid-template-columns: 1fr 118px;
+  gap: 14px;
+  align-items: start;
+}
+.gb-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.gb-input {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: var(--radius-btn);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--white);
+  font-size: 13.5px;
+  outline: none;
+}
+.gb-input::placeholder { color: rgba(255, 255, 255, 0.56); }
+.gb-input:focus { border-color: var(--lime); background: rgba(255, 255, 255, 0.12); }
+.gb-input.full, .gb-full { grid-column: 1 / -1; }
+.gb-feedback { font-size: 12.5px; min-height: 18px; }
+.gb-feedback.ok { color: var(--lime-hover); }
+.gb-feedback.err { color: #FCA5A5; }
+
+.qr-card {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+  color: var(--white);
+}
+.qr-inner-pad {
+  background: var(--white);
+  border-radius: 6px;
+  padding: 5px;
+}
+.qr-card img { width: 100%; aspect-ratio: 1/1; object-fit: contain; display: block; border-radius: 4px; }
+.qr-card p { margin: 8px 0 0; font-size: 12px; font-weight: 600; color: var(--white); }
+.qr-card span { display: block; font-size: 11px; color: rgba(255, 255, 255, 0.7); }
+
+/* 联系我们页清爽信息卡与浅色表单 */
+.contact-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 22px 0 32px;
+}
+.contact-info-card {
+  background: var(--mint-bg);
+  border: 1px solid var(--sage-line);
+  border-radius: 10px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.contact-info-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  background: var(--sage-box);
+  color: var(--accent-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.contact-info-card small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+.contact-info-card strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  word-break: break-word;
+}
+.light-form-box {
+  background: var(--mint-bg);
+  border: 1px solid var(--sage-line);
+  border-radius: 14px;
+  padding: 26px;
+}
+.light-form-box .gb-input {
+  background: var(--white);
+  border-color: var(--sage-line);
+  color: var(--ink);
+}
+.light-form-box .gb-input::placeholder { color: var(--muted); }
+.light-form-box .gb-input:focus {
+  border-color: var(--accent-ink);
+  background: var(--white);
+}
+.light-form-box .gb-feedback.ok { color: var(--accent-ink); }
+.light-form-box .gb-feedback.err { color: #C53030; }
+
+.footer-bottom {
+  background: var(--forest);
+  padding: 20px 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.72);
+}
+.footer-bottom-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.footer-bottom a:hover { color: var(--lime-hover); }
+
+/* ==================== 11. 悬浮按钮、预约抽屉、全屏搜索、灯箱 ==================== */
+.float-dock {
+  position: fixed;
+  right: 26px;
+  bottom: 30px;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dock-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--sage-line);
+  background: var(--white);
+  color: var(--accent-ink);
+  box-shadow: 0 8px 24px rgba(48, 48, 38, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.dock-btn:hover { background: var(--forest); color: var(--white); border-color: var(--forest); }
+
+.back-to-top {
+  background: var(--accent);
+  color: var(--ink);
+  border-color: var(--accent);
+  position: relative;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+  transition: all 0.3s var(--ease);
+}
+.back-to-top.show { opacity: 1; visibility: visible; transform: translateY(0); }
+.back-to-top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(229, 230, 0, 0.45);
+  z-index: -1;
+  animation: ripplePulse 2s ease-out infinite;
+}
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: linear-gradient(120deg, rgba(88, 88, 41, 0.35), rgba(48, 48, 38, 0.88));
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.35s var(--ease);
+  display: flex;
+  justify-content: flex-end;
+  padding: 18px;
+}
+.drawer-backdrop.open { opacity: 1; visibility: visible; }
+.drawer-panel {
+  width: 100%;
+  max-width: 480px;
+  background: var(--white);
+  border-radius: 16px;
+  padding: 36px 32px;
+  box-shadow: var(--shadow-hover);
+  overflow-y: auto;
+  transform: translateX(48px);
+  transition: transform 0.35s var(--ease);
+}
+.drawer-backdrop.open .drawer-panel { transform: translateX(0); }
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.drawer-close {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--sage-line);
+  background: var(--mint-bg);
+  color: var(--forest);
+  font-size: 20px;
+  cursor: pointer;
+}
+.drawer-close:hover { background: var(--accent); color: var(--ink); }
+.drawer-panel .gb-input {
+  background: var(--mint-bg);
+  border-color: var(--sage-line);
+  color: var(--ink);
+}
+.drawer-panel .gb-input::placeholder { color: var(--body); }
+
+.search-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1250;
+  background: rgba(48, 48, 38, 0.96);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s var(--ease);
+}
+.search-backdrop.open { opacity: 1; visibility: visible; }
+.search-close {
+  position: absolute;
+  top: 28px;
+  right: 32px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 22px;
+  cursor: pointer;
+}
+.search-box-inner {
+  width: 100%;
+  max-width: 680px;
+  color: var(--white);
+  text-align: center;
+}
+.search-form-bar {
+  margin-top: 22px;
+  display: flex;
+  gap: 10px;
+  background: var(--pine);
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.search-form-bar input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--white);
+  padding: 12px 16px;
+  font-size: 16px;
+  outline: none;
+}
+.search-form-bar input::placeholder { color: rgba(255, 255, 255, 0.56); }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  background: rgba(34, 34, 25, 0.9);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.28s var(--ease);
+}
+.modal-backdrop.open { opacity: 1; visibility: visible; }
+.lightbox-img {
+  max-width: 92vw;
+  max-height: 88vh;
+  border-radius: 10px;
+  background: var(--white);
+}
+
+/* ==================== 12. 内页统一样式 ==================== */
+.inner-hero {
+  position: relative;
+  padding: 86px 0 74px;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--forest);
+  color: var(--white);
+}
+.inner-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(48, 48, 38, 0.9) 0%, rgba(88, 88, 41, 0.72) 100%);
+}
+.inner-hero h1 {
+  margin: 12px 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3.6vw, 44px);
+  font-weight: 600;
+  line-height: 1.24;
+}
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.8);
+  flex-wrap: wrap;
+}
+.breadcrumb a:hover { color: var(--lime-hover); }
+
+.subnav-bar {
+  background: var(--mint-bg);
+  border-bottom: 1px solid var(--sage-line);
+}
+.subnav-list {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+  flex-wrap: wrap;
+}
+.subnav-link {
+  padding: 8px 18px;
+  border-radius: 99px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--forest);
+  background: var(--white);
+  border: 1px solid var(--sage-line);
+}
+.subnav-link:hover, .subnav-link.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.page-body {
+  background: var(--mint-bg);
+  padding: 60px 0 92px;
+}
+.content-layout {
+  display: grid;
+  grid-template-columns: 1fr 330px;
+  gap: 28px;
+  align-items: start;
+}
+.content-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 36px 38px;
+  box-shadow: 0 6px 26px rgba(48, 48, 38, 0.05);
+}
+.sidebar-box {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 26px;
+  box-shadow: 0 6px 26px rgba(48, 48, 38, 0.05);
+  margin-bottom: 22px;
+}
+.sidebar-title {
+  margin: 0 0 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--sage-box);
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--forest);
+  position: relative;
+}
+.sidebar-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 44px;
+  height: 2px;
+  background: var(--accent);
+}
+.sidebar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sidebar-list li a {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--nav-ink);
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--sage-line);
+}
+.sidebar-list li:last-child a { border-bottom: none; padding-bottom: 0; }
+.sidebar-list li a:hover { color: var(--accent-ink); }
+.sidebar-date { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); font-weight: 400; }
+
+.prose { font-size: 15.5px; line-height: 1.92; color: var(--nav-ink); }
+.prose h2, .prose h3, .prose h4 { font-family: var(--font-serif); color: var(--forest); margin: 24px 0 12px; }
+.prose p { margin: 0 0 14px; }
+.prose img { border-radius: 10px; margin: 12px 0; }
+.table-wrap { overflow-x: auto; margin: 16px 0; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.prose th, .prose td { border: 1px solid var(--sage-line); padding: 10px 12px; text-align: left; }
+.prose th { background: var(--sage-box); color: var(--forest); }
+
+.attachments-box {
+  margin-top: 30px;
+  padding: 22px;
+  border-radius: 12px;
+  background: var(--mint-bg);
+  border: 1px solid var(--sage-line);
+}
+.attachments-box h4 { margin: 0 0 14px; font-size: 16px; color: var(--forest); }
+.attach-list { display: flex; flex-direction: column; gap: 10px; }
+.attach-item {
+  background: var(--white);
+  border: 1px solid var(--sage-line);
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.attach-info { display: flex; align-items: center; gap: 10px; }
+.attach-ext {
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: var(--forest);
+  color: var(--lime-hover);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.attach-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+.attach-actions { display: flex; gap: 8px; }
+
+.article-nav {
+  margin-top: 30px;
+  padding-top: 22px;
+  border-top: 1px solid var(--sage-line);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.article-nav-item {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--mint-bg);
+  border: 1px solid var(--sage-line);
+}
+.article-nav-item:hover { border-color: var(--accent-ink); }
+.article-nav-label { display: block; font-size: 12px; color: var(--accent-ink); font-weight: 700; margin-bottom: 4px; }
+.article-nav-title { display: block; font-size: 14px; font-weight: 700; color: var(--forest); }
+
+.pagination {
+  margin-top: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.page-btn {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--sage-line);
+  background: var(--white);
+  color: var(--forest);
+  font-size: 13.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.page-btn:hover, .page-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+/* ==================== 13. 滚动显现 ==================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+}
+.reveal.in-view { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.08s; }
+.reveal-delay-2 { transition-delay: 0.16s; }
+.reveal-delay-3 { transition-delay: 0.24s; }
+.reveal-delay-4 { transition-delay: 0.32s; }
+
+/* ==================== 14. 响应式断点 ==================== */
+@media (max-width: 1120px) {
+  .uthan-products-4,
+  .funfact-4-grid { grid-template-columns: repeat(2, 1fr); }
+  .footer-4-grid { grid-template-columns: 1fr 1fr; }
+  .content-layout { grid-template-columns: 1fr; }
+  .hero-side-arrow { display: none; }
+}
+
+@media (max-width: 960px) {
+  .header-top { display: none; }
+  .logo-arc { display: none; }
+  .main-nav {
+    position: fixed;
+    top: 76px;
+    left: 16px;
+    right: 16px;
+    background: var(--white);
+    border: 1px solid var(--sage-line);
+    border-radius: 12px;
+    padding: 16px;
+    flex-direction: column;
+    align-items: stretch;
+    box-shadow: var(--shadow-hover);
+    display: none;
+    z-index: 200;
+  }
+  .main-nav.open { display: flex; }
+  .nav-dropdown {
+    position: static;
+    width: auto;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    box-shadow: none;
+    background: var(--mint-bg);
+    border-radius: 8px;
+  }
+  .nav-dropdown a { color: var(--forest); border-bottom-color: var(--sage-line); }
+  .mobile-menu-btn { display: inline-flex; }
+  .header-quote-btn { display: none; }
+  .about-stagger-grid,
+  .chooseus-card,
+  .gallery-3-grid,
+  .faq-2-cols,
+  .editorial-split { grid-template-columns: 1fr; }
+  .chooseus-content-col { padding: 36px 26px; }
+  .editorial-sticky { position: static; }
+}
+
+@media (max-width: 640px) {
+  .stagger-cards-wrap,
+  .chooseus-4-grid,
+  .uthan-products-4,
+  .funfact-4-grid,
+  .footer-4-grid,
+  .footer-inquiry-grid,
+  .contact-info-grid,
+  .gb-form,
+  .editorial-tiles,
+  .article-nav { grid-template-columns: 1fr; }
+  .news-feed-card { grid-template-columns: 1fr; }
+  .news-thumb { height: 140px; }
+  .content-card { padding: 24px 18px; }
+  .funfact-band, .cta-parallax-band { background-attachment: scroll; }
+}

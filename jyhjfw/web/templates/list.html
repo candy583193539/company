@@ -1,0 +1,167 @@
+{{define "content"}}
+<section class="inner-hero" style="background-image:url('/static/img/inner-hero.jpg')">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="面包屑导航">
+      <a href="/">首页</a> <span>/</span>
+      {{if .ParentCategory}}<a href="/{{.ParentCategory.Slug}}">{{.ParentCategory.Name}}</a> <span>/</span>{{end}}
+      <span>{{.Category.Name}}</span>
+    </nav>
+    <h1>{{.Category.Name}}</h1>
+    {{if .Category.EnName}}
+    <div style="margin-top:8px;font-family:var(--font-display);font-size:13px;letter-spacing:0.16em;color:var(--eco-400);text-transform:uppercase;">{{.Category.EnName}}</div>
+    {{end}}
+  </div>
+</section>
+
+<section class="page-body">
+  <div class="container">
+    <!-- Toolbar -->
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid var(--line);">
+      <div style="font-size:14.5px;color:var(--ink-500);">
+        共收录 <strong style="color:var(--forest-900);">{{.Total}}</strong> 条{{.Category.Name}}信息{{if .Keyword}}（关键词：“{{.Keyword}}”）{{end}}
+      </div>
+      <form method="get" action="/{{.Category.Slug}}" style="display:flex;gap:0;max-width:380px;width:100%;">
+        <input type="text" name="q" value="{{.Keyword}}" placeholder="在{{.Category.Name}}中搜索..." style="flex:1;padding:10px 14px;border:1px solid var(--line);border-right:none;font-size:14px;background:var(--mint-50);outline:none;">
+        <button type="submit" class="eco-btn eco-btn-primary eco-btn-sm">搜索</button>
+      </form>
+    </div>
+
+    {{if eq .Category.ModelType "gallery"}}
+      <div class="service-gallery-grid">
+        {{range $i, $item := .Articles}}
+        <a class="gallery-card reveal" href="/article/{{$item.ID}}.html">
+          <div class="gallery-thumb">
+            {{if eq $i 0}}
+              <img src="/static/img/service-hazwaste.jpg" alt="{{$item.Title}}" loading="lazy">
+            {{else if eq $i 1}}
+              <img src="/static/img/smart-monitoring.jpg" alt="{{$item.Title}}" loading="lazy">
+            {{else if eq $i 2}}
+              <img src="/static/img/banner-1.jpg" alt="{{$item.Title}}" loading="lazy">
+            {{else}}
+              <img src="/static/img/about-greenisland.jpg" alt="{{$item.Title}}" loading="lazy">
+            {{end}}
+          </div>
+          <div class="gallery-body">
+            <span class="eco-eyebrow" style="margin-bottom:4px;">0{{add $i 1}} · CORE SERVICE</span>
+            <h2>{{$item.Title}}</h2>
+            <p>{{truncate $item.Summary 90}}</p>
+            <span class="eco-link">查看核准详情 <span class="arrow"><svg class="eco-ico"><use href="#ico-arrow-right"/></svg></span></span>
+          </div>
+        </a>
+        {{else}}
+        <p style="color:var(--ink-500);">暂无内容。</p>
+        {{end}}
+      </div>
+    {{else}}
+      <div class="content-layout">
+        <div>
+          <div class="mag-stack">
+            {{range .Articles}}
+            <a class="mag-row-card" href="/article/{{.ID}}.html">
+              <div class="mag-date-box">
+                <div class="mag-date-day">{{dayOnly .PublishedAt}}</div>
+                <div class="mag-date-ym">{{yearMonth .PublishedAt}}</div>
+              </div>
+              <div class="mag-row-content">
+                <h4>{{.Title}}</h4>
+                <p>{{truncate .Summary 110}}</p>
+                <div style="display:flex;align-items:center;gap:16px;font-size:12.5px;color:var(--ink-400);flex-wrap:wrap;">
+                  <span>发布日期：{{formatDate .PublishedAt}}</span>
+                  <span>浏览：{{.Views}}</span>
+                  {{if .Attachments}}<span class="badge-pdf">含 {{len .Attachments}} 份附件</span>{{end}}
+                </div>
+              </div>
+            </a>
+            {{else}}
+            <div class="content-card" style="text-align:center;color:var(--ink-500);">未找到符合条件的内容。</div>
+            {{end}}
+          </div>
+
+          {{if gt .TotalPages 1}}
+          <nav class="pagination" aria-label="分页导航">
+            {{if gt .Page 1}}
+            <a class="page-btn" href="/{{.Category.Slug}}?page={{sub .Page 1}}{{if .Keyword}}&q={{.Keyword}}{{end}}">上一页</a>
+            {{end}}
+            {{range seq 1 .TotalPages}}
+            <a class="page-btn {{if eq . $.Page}}active{{end}}" href="/{{$.Category.Slug}}?page={{.}}{{if $.Keyword}}&q={{$.Keyword}}{{end}}">{{.}}</a>
+            {{end}}
+            {{if lt .Page .TotalPages}}
+            <a class="page-btn" href="/{{.Category.Slug}}?page={{add .Page 1}}{{if .Keyword}}&q={{.Keyword}}{{end}}">下一页</a>
+            {{end}}
+          </nav>
+          {{end}}
+        </div>
+
+        <aside>
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">最新公开与动态</h3>
+            <ul class="sidebar-list">
+              {{range .RecentNews}}
+              <li>
+                <a href="/article/{{.ID}}.html">
+                  {{truncate .Title 34}}
+                  <span class="sidebar-date">{{formatDate .PublishedAt}}</span>
+                </a>
+              </li>
+              {{end}}
+            </ul>
+          </div>
+          <div class="sidebar-box is-dark">
+            <h3 class="sidebar-title">危废收运与合规咨询</h3>
+            <p style="margin:0 0 14px;font-size:13.5px;color:rgba(255,255,255,0.78);">核准 29 大类危险废物集中收集、暂贮与转运，如需资质查验或报价请联系我们。</p>
+            <p style="margin:0 0 18px;font-family:var(--font-display);font-size:20px;font-weight:800;color:var(--eco-400);">17351768565</p>
+            <button type="button" class="eco-btn eco-btn-primary" style="width:100%;" data-open-inquiry>
+              立即在线预约 <span class="btn-arrow"><svg class="eco-ico"><use href="#ico-arrow-right"/></svg></span>
+            </button>
+          </div>
+        </aside>
+      </div>
+    {{end}}
+  </div>
+</section>
+
+{{if eq .Category.Slug "services"}}
+<section class="sec-hw29" id="hw29">
+  <div class="container">
+    <div class="sec-header-center reveal">
+      <div class="eco-eyebrow">
+        <span class="eyebrow-dot">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 17.93V4.07A8 8 0 0 1 13 19.93z"/></svg>
+        </span>
+        APPROVED CATEGORIES · 29 大类核准危废名录
+      </div>
+      <h2 class="sec-heading">核准经营 29 大类危险废物在线查询</h2>
+      <p class="sec-sub">涵盖 HW02、HW03、HW05、HW06、HW08、HW09、HW12 至 HW50 共 29 大类危险废物，可按行业或代码检索并勾选加入咨询单。</p>
+    </div>
+
+    <div class="hw-toolbar reveal">
+      <div class="hw-filters">
+        <button type="button" class="hw-filter-btn is-active" data-hw-filter="all">全部 29 大类</button>
+        <button type="button" class="hw-filter-btn" data-hw-filter="4s">汽车 4S 店常见</button>
+        <button type="button" class="hw-filter-btn" data-hw-filter="lab">高校 / 科研院所常见</button>
+        <button type="button" class="hw-filter-btn" data-hw-filter="factory">生产企事业单位常见</button>
+      </div>
+      <div class="hw-search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="hwSearchInput" placeholder="输入 HW08、废矿物油、废酸、活性炭...">
+      </div>
+    </div>
+
+    <div class="hw-grid reveal" id="hwGrid"></div>
+
+    <div class="hw-selected-bar" id="hwSelectedBar">
+      <div id="hwSelectedText" style="font-size:14.5px;font-weight:600;"></div>
+      <button type="button" class="eco-btn eco-btn-primary eco-btn-sm" id="hwApplySelected">
+        带入在线咨询表单 <span class="btn-arrow"><svg class="eco-ico"><use href="#ico-arrow-right"/></svg></span>
+      </button>
+    </div>
+
+    <div class="hw-toggle-more">
+      <button type="button" class="eco-btn eco-btn-outline" id="hwToggleBtn">
+        展开全部 29 大类核准危废名录 <svg class="eco-ico eco-ico-sm"><use href="#ico-chevron-down"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+{{end}}
+{{end}}

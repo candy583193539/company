@@ -1,0 +1,129 @@
+{{define "content"}}
+<section class="inner-hero" style="background-image:url('{{if isRealImage .Category.CoverImage}}{{.Category.CoverImage}}{{else}}/static/img/inner-hero.jpg{{end}}')">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="面包屑导航">
+      <a href="/">首页</a> <span>/</span>
+      {{if .ParentCategory}}<a href="/{{.ParentCategory.Slug}}">{{.ParentCategory.Name}}</a> <span>/</span>{{end}}
+      <span>{{.Category.Name}}</span>
+    </nav>
+    <h1>{{.Category.Name}}</h1>
+  </div>
+</section>
+
+<section class="page-body">
+  <div class="container">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:30px;flex-wrap:wrap;">
+      <div style="font-size:14.5px;color:var(--body);">
+        共收录 <strong style="color:var(--forest);">{{.Total}}</strong> 条{{.Category.Name}}信息{{if .Keyword}}（筛选词：“{{.Keyword}}”）{{end}}
+      </div>
+      <form method="get" action="/{{.Category.Slug}}" style="display:flex;gap:8px;max-width:380px;width:100%;">
+        <input type="text" name="q" value="{{.Keyword}}" placeholder="在{{.Category.Name}}中检索..." style="flex:1;padding:10px 14px;border:1.5px solid var(--sage-line);border-radius:6px;font-size:14px;background:#fff;outline:none;">
+        <button type="submit" class="theme-btn" style="padding:10px 20px;font-size:14px;">搜索</button>
+      </form>
+    </div>
+
+    {{if eq .Category.ModelType "gallery"}}
+      <div class="uthan-products-4">
+        {{range $i, $p := .Articles}}
+        <a class="uthan-prod-card" href="/article/{{$p.ID}}.html">
+          <div class="prod-circle-wrap">
+            <div class="prod-circle-img">
+              <img src="{{if isRealImage $p.CoverImage}}{{$p.CoverImage}}{{else}}/static/img/tech-recycling.jpg{{end}}" alt="{{$p.Title}}" loading="lazy">
+            </div>
+            <div class="prod-circle-icon">
+              {{if hasPrefix $p.Title "金属"}}
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.16"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2"/></svg>
+              {{else}}
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="9" r="3" fill="currentColor" fill-opacity="0.22"/><circle cx="15.5" cy="9" r="3" fill="currentColor" fill-opacity="0.22"/><circle cx="12" cy="15.5" r="3" fill="currentColor" fill-opacity="0.22"/></svg>
+              {{end}}
+            </div>
+          </div>
+          <h3>{{$p.Title}}</h3>
+          <p>{{truncate $p.Summary 64}}</p>
+          <span class="prod-more-pill">查看产品详情 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="m9 18 6-6-6-6"/></svg></span>
+        </a>
+        {{else}}
+        <div class="content-card" style="grid-column:1/-1;text-align:center;color:var(--body);">暂无产品内容。</div>
+        {{end}}
+      </div>
+    {{else if eq .Category.ModelType "honors"}}
+      <div class="gallery-3-grid">
+        {{range .Articles}}
+        <a class="gallery-tile is-cert" href="/article/{{.ID}}.html" data-lightbox="{{.CoverImage}}" title="{{.Title}}">
+          <img src="{{.CoverImage}}" alt="{{.Title}}" loading="lazy">
+          <div class="gallery-caption-bar">{{.Title}}</div>
+          <div class="gallery-overlay">
+            <div class="gallery-zoom-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35M11 8v6M8 11h6"/></svg></div>
+            <span>官方资质公示</span>
+            <h4>{{.Title}}</h4>
+          </div>
+        </a>
+        {{end}}
+      </div>
+    {{else}}
+      <div class="content-layout">
+        <div>
+          <div class="news-feed-stack">
+            {{range .Articles}}
+            <a class="news-feed-card" href="/article/{{.ID}}.html">
+              <div class="news-thumb {{if not (isRealImage .CoverImage)}}news-thumb-doc{{end}}">
+                {{if isRealImage .CoverImage}}
+                <img src="{{.CoverImage}}" alt="{{.Title}}" loading="lazy">
+                {{else}}
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span>{{if .Attachments}}{{len .Attachments}} 份PDF{{else}}信息公开{{end}}</span>
+                {{end}}
+              </div>
+              <div>
+                <div class="news-meta-line">
+                  <span>{{formatDate .PublishedAt}}</span>
+                  <span>浏览 {{.Views}}</span>
+                  {{if .Attachments}}<span class="badge-pdf">含 {{len .Attachments}} 份PDF报告</span>{{end}}
+                </div>
+                <h2 class="news-feed-title">{{.Title}}</h2>
+                <p style="margin:0 0 8px;font-size:13.5px;color:var(--body);line-height:1.65;">{{truncate .Summary 95}}</p>
+                <span class="news-feed-more">阅读详情 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="m9 18 6-6-6-6"/></svg></span>
+              </div>
+            </a>
+            {{else}}
+            <div class="content-card" style="text-align:center;color:var(--body);">未找到符合条件的内容。</div>
+            {{end}}
+          </div>
+
+          {{if gt .TotalPages 1}}
+          <nav class="pagination" aria-label="分页导航">
+            {{if gt .Page 1}}<a class="page-btn" href="/{{.Category.Slug}}?page={{sub .Page 1}}{{if .Keyword}}&q={{.Keyword}}{{end}}">上一页</a>{{end}}
+            {{range seq 1 .TotalPages}}
+            <a class="page-btn {{if eq . $.Page}}active{{end}}" href="/{{$.Category.Slug}}?page={{.}}{{if $.Keyword}}&q={{$.Keyword}}{{end}}">{{.}}</a>
+            {{end}}
+            {{if lt .Page .TotalPages}}<a class="page-btn" href="/{{.Category.Slug}}?page={{add .Page 1}}{{if .Keyword}}&q={{.Keyword}}{{end}}">下一页</a>{{end}}
+          </nav>
+          {{end}}
+        </div>
+
+        <aside>
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">最新动态与监测公开</h3>
+            <ul class="sidebar-list">
+              {{range .RecentNews}}
+              <li>
+                <a href="/article/{{.ID}}.html">
+                  {{truncate .Title 34}}
+                  <span class="sidebar-date">{{formatDate .PublishedAt}}</span>
+                </a>
+              </li>
+              {{end}}
+            </ul>
+          </div>
+          <div class="sidebar-box" style="background:var(--forest);color:#fff;">
+            <h3 class="sidebar-title" style="color:#fff;border-bottom-color:rgba(255,255,255,0.16);">环保业务咨询</h3>
+            <p style="margin:0 0 12px;font-size:13.5px;color:rgba(255,255,255,0.8);">如需获取资质许可文件、环保处置报价或合作洽谈，请随时联系我们。</p>
+            <p style="margin:0 0 16px;font-size:18px;font-weight:700;color:var(--lime-hover);">{{index .Site "contact_phone"}}</p>
+            <button type="button" class="theme-btn btn-white js-open-drawer" style="width:100%;">在线预约咨询</button>
+          </div>
+        </aside>
+      </div>
+    {{end}}
+  </div>
+</section>
+{{end}}

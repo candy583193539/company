@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理后台登录 - {{index .Site "site_name"}}</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body class="theme-{{.SiteKey}}">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div style="text-align:center;margin-bottom:24px;">
+        <span class="pill" style="background:var(--accent);color:var(--accent-on);margin-bottom:10px;">企业官网管理后台</span>
+        <h1 style="margin:6px 0 4px;font-size:21px;">{{index .Site "site_short_name"}} 官网控制台</h1>
+        <p style="margin:0;color:var(--muted);font-size:13px;">请输入管理员账号与密码登录</p>
+      </div>
+
+      {{if .Error}}
+      <div class="alert alert-err">{{.Error}}</div>
+      {{end}}
+
+      <form method="post" action="{{adminPath}}/login">
+        <div class="form-group">
+          <label for="username">管理员账号</label>
+          <input id="username" class="form-control" type="text" name="username" placeholder="admin" required autofocus>
+        </div>
+        <div class="form-group">
+          <label for="password">登录密码</label>
+          <input id="password" class="form-control" type="password" name="password" placeholder="请输入密码" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;margin-top:6px;">安全登录</button>
+      </form>
+
+      <div style="text-align:center;margin-top:20px;font-size:12.5px;color:var(--muted);">
+        <a href="/">← 返回网站首页</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

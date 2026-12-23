@@ -1,0 +1,86 @@
+{{define "admin_content"}}
+<div class="panel">
+  <div class="panel-head"><h2>{{.Article.Title}}</h2><a class="btn btn-outline btn-sm" href="{{adminPath}}/articles/edit/{{.Article.ID}}">编辑内容</a></div>
+  {{if ne .Article.Status 1}}<p>文章已存为草稿，公开后可核验展示和提交百度。</p>{{else}}
+  <p>所属栏目：<strong>{{.Article.CategoryName}}</strong></p>
+  <div id="checks" data-article="/article/{{.Article.ID}}.html" data-category="{{.CategoryURL}}" data-home="{{.CheckHome}}" data-title="{{.Article.Title}}" data-slug="{{.Article.CategorySlug}}">
+    <p><a href="/article/{{.Article.ID}}.html" target="_blank" rel="noopener">文章详情 ↗</a> · <span id="check-detail">核验中…</span></p>
+    <p><a href="{{.CategoryURL}}" target="_blank" rel="noopener">{{.Article.CategoryName}} ↗</a> · <span id="check-category">核验中…</span></p>
+    <p><a href="/" target="_blank" rel="noopener">首页 ↗</a> · <span id="check-home">{{if .CheckHome}}核验中…{{else}}当前栏目或排序不在首页展示范围{{end}}</span></p>
+    <p><a href="/sitemap.xml" target="_blank" rel="noopener">网站地图 ↗</a> · <span id="check-map">核验中…</span></p>
+    <p>附件 · <span id="check-files">核验中…</span></p>
+    <details {{if not .Article.Attachments}}hidden{{end}}><summary>查看各附件</summary><ul id="report-files">{{range .Article.Attachments}}<li><a href="{{.URL}}" target="_blank" rel="noopener">{{.Name}}</a> · <span>核验中…</span></li>{{end}}</ul></details>
+  </div>
+  {{end}}
+</div>
+<div class="panel">
+  <div class="panel-head"><h2>百度普通收录</h2><a class="btn btn-outline btn-sm" href="https://ziyuan.baidu.com/linksubmit/index" target="_blank" rel="noopener">打开百度资源平台 ↗</a></div>
+  <p>提交记录：{{.Submission}}{{if .SubmittedAt}} · {{formatDateTime .SubmittedAt}}{{end}}</p>
+  <p>收录记录：{{if .IndexedAt}}已人工核实 · {{formatDateTime .IndexedAt}}{{else}}尚未核实{{end}}</p>
+  {{if eq .Article.Status 1}}
+  <form method="post" action="{{adminPath}}/publication?id={{.Article.ID}}" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+    {{if .BaiduReady}}<button class="btn btn-primary" name="action" value="submit">提交当前版本</button>{{else}}<a class="btn btn-outline" href="{{adminPath}}/settings#baidu">配置普通收录 API</a>{{end}}
+    <button class="btn btn-outline" name="action" value="manual">登记已在百度手动提交</button>
+    {{if .IndexedAt}}<button class="btn btn-outline" name="action" value="unknown">撤销收录确认</button>{{else}}<button class="btn btn-outline" name="action" value="indexed">登记已核实收录</button>{{end}}
+  </form>
+  {{end}}
+</div>
+<script>
+(async function () {
+  const panel = document.getElementById('checks');
+  if (!panel) return;
+  const {article, category, home, title, slug} = panel.dataset;
+  const entry = new URL(article, location.origin).href;
+  async function get(path, options) {
+    const url = new URL(path, location.origin);
+    if (url.origin !== location.origin) throw new Error('跨站地址，请打开核验');
+    const response = await fetch(url, {cache:'no-store', credentials:'omit', mode:'same-origin', signal:AbortSignal.timeout(12000), ...options});
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return response;
+  }
+  async function dom(path, type = 'text/html') {
+    return new DOMParser().parseFromString(await (await get(path)).text(), type);
+  }
+  const contains = (node, selector) => Array.from(node.querySelectorAll(selector)).some(el => new URL(el.getAttribute('href'),location.origin).href === entry);
+  async function show(id, fn) {
+    const cell = document.getElementById(id);
+    try { cell.textContent = await fn(); }
+    catch (err) { cell.textContent = '待核查 · ' + err.message; }
+  }
+  const detail = dom(article);
+  await Promise.all([
+    show('check-detail', async () => {
+      const page = await detail;
+      if (page.querySelector('h1')?.textContent.trim() !== title || page.querySelector('link[rel=canonical]')?.getAttribute('href') !== entry) throw new Error('标题或规范地址与当前版本不符');
+      return '已公开';
+    }),
+    show('check-category', async () => contains(await dom(category), '.mag-stack a,.service-gallery-grid a,.news-feed-card,.uthan-prod-card,.gallery-tile') ? '已展示' : '待核查 · 栏目列表中未找到文章'),
+    home === 'true' && show('check-home', async () => {
+      const selector = slug === 'news' ? '.disclosure-list a,.news-feed-stack a' : 'a[href]';
+      return contains(await dom('/'), selector) ? '已展示' : '待核查 · 首页对应区域没有文章链接';
+    }),
+    show('check-map', async () => Array.from((await dom('/sitemap.xml', 'application/xml')).getElementsByTagName('loc')).some(el => el.textContent.trim() === entry) ? '已列入' : '待核查 · 未找到文章地址'),
+    show('check-files', async () => {
+      const rows = Array.from(document.querySelectorAll('#report-files li'));
+      if (!rows.length) return '无附件';
+      const doc = await detail;
+      const links = new Set(Array.from(doc.querySelectorAll('.attach-actions a[download]'), a => a.getAttribute('href')));
+      let ok = 0;
+      for (const row of rows) {
+        const link = row.querySelector('a');
+        const status = row.querySelector('span');
+        try {
+          if (!links.has(link.getAttribute('href'))) throw new Error('详情页未列出');
+          const res = await get(link.href,{headers:{Range:'bytes=0-15'}});
+          if (res.body) await res.body.cancel();
+          if (/text\/html/i.test(res.headers.get('Content-Type') || '')) throw new Error('返回了网页');
+          status.textContent = '可访问'; ok++;
+        } catch (e) { status.textContent = e.message; }
+      }
+      return ok + '/' + rows.length + ' 个可访问';
+    })
+  ]);
+})();
+</script>
+{{end}}

@@ -1,0 +1,114 @@
+{{define "content"}}
+<section class="inner-hero" style="background-image:url('/static/img/inner-hero.jpg')">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="面包屑导航">
+      <a href="/">首页</a> <span>/</span>
+      <a href="/{{.Article.CategorySlug}}">{{.Article.CategoryName}}</a> <span>/</span>
+      <span>正文详情</span>
+    </nav>
+    <h1>{{.Article.Title}}</h1>
+    <div style="margin-top:14px;display:flex;gap:18px;font-size:13.5px;color:rgba(255,255,255,0.82);flex-wrap:wrap;">
+      <span>所属栏目：{{.Article.CategoryName}}</span>
+      <span>发布日期：{{formatDate .Article.PublishedAt}}</span>
+      <span>浏览次数：{{.Article.Views}}</span>
+      {{if .Article.Author}}<span>发布机构：{{.Article.Author}}</span>{{end}}
+    </div>
+  </div>
+</section>
+
+<section class="page-body">
+  <div class="container">
+    <div class="content-layout">
+      <article class="content-card">
+        {{if and (isRealImage .Article.CoverImage) (or (eq .Article.CategoryModel "gallery") (eq .Article.CategoryModel "honors"))}}
+        <div style="margin-bottom:24px;text-align:center;background:var(--mint-bg);border:1px solid var(--sage-line);border-radius:12px;padding:18px;">
+          <a href="{{.Article.CoverImage}}" data-lightbox="{{.Article.CoverImage}}">
+            <img src="{{.Article.CoverImage}}" alt="{{.Article.Title}}" style="max-height:460px;object-fit:contain;border-radius:8px;">
+          </a>
+          <div style="margin-top:8px;font-size:12.5px;color:var(--body);">点击图片可放大高清查验</div>
+        </div>
+        {{end}}
+
+        {{if gt (len .Article.Gallery) 1}}
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:24px;">
+          {{range .Article.Gallery}}
+          <a href="{{.}}" data-lightbox="{{.}}" style="border:1px solid var(--sage-line);border-radius:8px;overflow:hidden;display:block;aspect-ratio:16/10;">
+            <img src="{{.}}" alt="{{$.Article.Title}}" style="width:100%;height:100%;object-fit:cover;">
+          </a>
+          {{end}}
+        </div>
+        {{end}}
+
+        <div class="prose">
+          {{safeHTML .Article.Content}}
+        </div>
+
+        {{if .Article.Attachments}}
+        <div class="attachments-box">
+          <h4>相关报告与文档附件（{{len .Article.Attachments}} 份）</h4>
+          <div class="attach-list">
+            {{range .Article.Attachments}}
+            <div class="attach-item">
+              <div class="attach-info">
+                <span class="attach-ext">{{.Ext}}</span>
+                <span class="attach-name">{{.Name}}</span>
+              </div>
+              <div class="attach-actions">
+                {{if eq .Ext "PDF"}}
+                <a class="theme-btn btn-outline" style="padding:7px 14px;font-size:13px;" href="{{.URL}}" target="_blank" rel="noopener">在线预览</a>
+                {{end}}
+                <a class="theme-btn" style="padding:7px 14px;font-size:13px;" href="{{.URL}}" download>下载文档</a>
+              </div>
+            </div>
+            {{end}}
+          </div>
+        </div>
+        {{end}}
+
+        <div class="article-nav">
+          <div>
+            {{if .Prev}}
+            <a class="article-nav-item" style="display:block;" href="/article/{{.Prev.ID}}.html">
+              <span class="article-nav-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="m15 18-6-6 6-6"/></svg> 上一篇</span>
+              <span class="article-nav-title">{{truncate .Prev.Title 38}}</span>
+            </a>
+            {{end}}
+          </div>
+          <div>
+            {{if .Next}}
+            <a class="article-nav-item" style="display:block;text-align:right;" href="/article/{{.Next.ID}}.html">
+              <span class="article-nav-label">下一篇 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="m9 18 6-6-6-6"/></svg></span>
+              <span class="article-nav-title">{{truncate .Next.Title 38}}</span>
+            </a>
+            {{end}}
+          </div>
+        </div>
+      </article>
+
+      <aside>
+        <div class="sidebar-box">
+          <h3 class="sidebar-title">同栏目推荐</h3>
+          <ul class="sidebar-list">
+            {{range .Related}}
+            <li>
+              <a href="/article/{{.ID}}.html">
+                {{truncate .Title 36}}
+                <span class="sidebar-date">{{formatDate .PublishedAt}}</span>
+              </a>
+            </li>
+            {{end}}
+          </ul>
+          <a class="theme-btn btn-outline" style="width:100%;margin-top:16px;padding:11px 18px;" href="/{{.Article.CategorySlug}}">返回{{.Article.CategoryName}}列表</a>
+        </div>
+
+        <div class="sidebar-box" style="background:var(--forest);color:#fff;">
+          <h3 class="sidebar-title" style="color:#fff;border-bottom-color:rgba(255,255,255,0.16);">联系咨询</h3>
+          <p style="margin:0 0 8px;font-size:13.5px;color:rgba(255,255,255,0.78);">服务热线：</p>
+          <p style="margin:0 0 16px;font-size:18px;font-weight:700;color:var(--lime-hover);">{{index .Site "contact_phone"}}</p>
+          <button type="button" class="theme-btn btn-white js-open-drawer" style="width:100%;">在线留言咨询</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{{end}}

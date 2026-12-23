@@ -1,0 +1,79 @@
+{{define "content"}}
+<section class="inner-hero" style="background-image:url('/static/img/inner-hero.jpg')">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="面包屑导航">
+      <a href="/">首页</a> <span>/</span>
+      {{if .ParentCategory}}<a href="/{{.ParentCategory.Slug}}">{{.ParentCategory.Name}}</a> <span>/</span>{{end}}
+      <span>{{.Category.Name}}</span>
+    </nav>
+    <h1>{{.Category.Name}}</h1>
+    {{if .Category.EnName}}
+    <div style="margin-top:8px;font-family:var(--font-display);font-size:13px;letter-spacing:0.16em;color:var(--eco-400);text-transform:uppercase;">{{.Category.EnName}}</div>
+    {{end}}
+  </div>
+</section>
+
+{{if .Siblings}}
+<div class="subnav-bar">
+  <div class="container">
+    <div class="subnav-list">
+      {{range .Siblings}}
+      <a class="subnav-link {{if eq $.Category.Slug .Slug}}active{{end}}" href="{{catURL .}}">{{.Name}}</a>
+      {{end}}
+    </div>
+  </div>
+</div>
+{{end}}
+
+<section class="page-body">
+  <div class="container">
+    <div class="content-layout">
+      <article class="content-card">
+        <div class="prose">
+          {{safeHTML .Category.Content}}
+        </div>
+
+        {{if eq .Category.Slug "contact"}}
+        <div style="margin-top:36px;padding-top:32px;border-top:1px solid var(--line);">
+          <div class="eco-eyebrow">ONLINE INQUIRY · 在线咨询</div>
+          <h3 style="margin:0 0 18px;font-size:22px;">直接在线提交危废收运与合作需求</h3>
+          <form class="gb-form js-guestbook-form" method="post" action="/api/guestbook">
+            <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off">
+            <input class="gb-input" type="text" name="name" placeholder="您的姓名 *" required>
+            <input class="gb-input" type="tel" name="phone" placeholder="联系电话 / 手机 *" required>
+            <input class="gb-input" type="text" name="company" placeholder="企业/单位名称（选填）">
+            <input class="gb-input" type="email" name="email" placeholder="电子邮箱（选填）">
+            <textarea class="gb-input full" name="message" rows="4" placeholder="请填写您的环保业务需求、危废/固废品类及大致体量 *" required></textarea>
+            <div class="full" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+              <div class="gb-feedback"></div>
+              <button type="submit" class="eco-btn eco-btn-primary">立即提交咨询 <span class="btn-arrow"><svg class="eco-ico"><use href="#ico-arrow-right"/></svg></span></button>
+            </div>
+          </form>
+        </div>
+        {{end}}
+      </article>
+
+      <aside>
+        <div class="sidebar-box is-dark">
+          <h3 class="sidebar-title">快速联系经源</h3>
+          <p style="margin:0 0 12px;font-weight:700;font-size:15.5px;color:#fff;">{{index .Site "site_name"}}</p>
+          <p style="margin:0 0 8px;font-size:13.5px;color:rgba(255,255,255,0.82);"><strong>热线：</strong>{{index .Site "contact_phone"}}</p>
+          <p style="margin:0 0 8px;font-size:13.5px;color:rgba(255,255,255,0.82);"><strong>邮箱：</strong>{{index .Site "contact_email"}}</p>
+          <p style="margin:0 0 20px;font-size:13.5px;color:rgba(255,255,255,0.82);"><strong>地址：</strong>{{index .Site "contact_address"}}</p>
+          <button type="button" class="eco-btn eco-btn-primary" style="width:100%;" data-open-inquiry>
+            预约上门收运 <span class="btn-arrow"><svg class="eco-ico"><use href="#ico-arrow-right"/></svg></span>
+          </button>
+        </div>
+
+        {{if index .Site "wechat_qr"}}
+        <div class="sidebar-box" style="text-align:center;">
+          <h3 class="sidebar-title" style="text-align:left;">官方微信咨询</h3>
+          <img src="{{index .Site "wechat_qr"}}" alt="微信二维码" data-lightbox="{{index .Site "wechat_qr"}}" style="width:160px;height:160px;margin:0 auto;border:1px solid var(--line);padding:6px;background:#fff;cursor:pointer;">
+          <p style="margin:10px 0 0;font-size:13px;color:var(--ink-500);">微信号：{{index .Site "wechat_id"}}</p>
+        </div>
+        {{end}}
+      </aside>
+    </div>
+  </div>
+</section>
+{{end}}

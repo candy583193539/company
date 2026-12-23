@@ -1,0 +1,87 @@
+{{define "admin_content"}}
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-label">已发布内容</div>
+    <div class="stat-val">{{.Stats.PublishedCount}} <small style="font-size:13px;color:var(--muted);font-weight:500;">/ 共 {{.Stats.ArticleCount}}</small></div>
+    <div class="stat-sub">覆盖 {{.Stats.CategoryCount}} 个官网栏目</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">待处理客户留言</div>
+    <div class="stat-val">{{.Stats.UnreadGuestbook}} <small style="font-size:13px;color:var(--muted);font-weight:500;">/ 累计 {{.Stats.GuestbookCount}}</small></div>
+    <div class="stat-sub"><a href="{{adminPath}}/guestbook" style="color:var(--accent-deep);font-weight:600;">进入留言收件箱 →</a></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">累计页面浏览</div>
+    <div class="stat-val">{{.Stats.TotalViews}}</div>
+    <div class="stat-sub">动态 Sitemap 实时生效</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">媒体与文档库</div>
+    <div class="stat-val">{{.Stats.MediaCount}}</div>
+    <div class="stat-sub">已开启安全类型白名单校验</div>
+  </div>
+</div>
+
+<!-- 高频快捷操作入口 -->
+<div class="quick-actions">
+  <a class="quick-btn" href="{{adminPath}}/articles/new"><span class="quick-dot"></span>发布监测报告 / 新闻</a>
+  <a class="quick-btn" href="{{adminPath}}/categories"><span class="quick-dot"></span>编辑关于我们 / 联系方式</a>
+  <a class="quick-btn" href="{{adminPath}}/banners"><span class="quick-dot"></span>更换首页顶部横幅</a>
+  <a class="quick-btn" href="{{adminPath}}/settings"><span class="quick-dot"></span>修改 SEO 与备案信息</a>
+</div>
+
+<div style="display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start;">
+  <div class="panel">
+    <div class="panel-head">
+      <h2>最近发布与更新</h2>
+      <a class="btn btn-outline btn-sm" href="{{adminPath}}/articles">管理全部</a>
+    </div>
+    <table class="tbl">
+      <thead>
+        <tr><th>标题</th><th width="96">栏目</th><th width="96">日期</th><th width="68">操作</th></tr>
+      </thead>
+      <tbody>
+        {{range .RecentArticles}}
+        <tr>
+          <td><a href="/article/{{.ID}}.html" target="_blank" style="font-weight:600;">{{truncate .Title 32}}</a></td>
+          <td><span class="pill pill-muted">{{.CategoryName}}</span></td>
+          <td style="color:var(--muted);">{{formatDate .PublishedAt}}</td>
+          <td><a class="btn btn-outline btn-sm" href="{{adminPath}}/articles/edit/{{.ID}}">编辑</a></td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+
+  <div>
+    <div class="panel">
+      <div class="panel-head">
+        <h2>待跟进客户留言</h2>
+        <a class="btn btn-outline btn-sm" href="{{adminPath}}/guestbook">全部</a>
+      </div>
+      {{range .RecentGuestbook}}
+      <div style="padding:10px 0;border-bottom:1px solid #F1F3F5;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong style="font-size:13px;">{{if .Name}}{{.Name}}{{else}}未填姓名{{end}} · {{.Phone}}</strong>
+          {{if eq .Status 0}}<span class="pill pill-warn">待处理</span>{{else}}<span class="pill pill-ok">已处理</span>{{end}}
+        </div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:3px;">{{truncate .Message 64}}</div>
+      </div>
+      {{else}}
+      <p style="color:var(--muted);margin:0;">暂无留言。</p>
+      {{end}}
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>SEO 索引文件</h2>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn btn-outline btn-sm" href="/sitemap.xml" target="_blank">sitemap.xml</a>
+        <a class="btn btn-outline btn-sm" href="/sitemap.txt" target="_blank">sitemap.txt</a>
+        <a class="btn btn-outline btn-sm" href="/robots.txt" target="_blank">robots.txt</a>
+      </div>
+    </div>
+  </div>
+</div>
+{{end}}

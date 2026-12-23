@@ -1,0 +1,143 @@
+{{define "admin_content"}}
+<form method="post" action="{{adminPath}}/settings" data-hotkey-save>
+  <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+
+  <div class="admin-tabs" id="settingsTabs">
+    <button type="button" class="admin-tab active" data-stab="brand">品牌与标识</button>
+    <button type="button" class="admin-tab" data-stab="seo">SEO 搜索引擎优化</button>
+    <button type="button" class="admin-tab" data-stab="contact">联系方式与微信</button>
+    <button type="button" class="admin-tab" data-stab="legal">备案与版权</button>
+  </div>
+
+  <!-- Tab 1: Brand -->
+  <div class="panel" data-spanel="brand">
+    <div class="panel-head"><h2>基本品牌信息</h2></div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>公司全称</label>
+        <input class="form-control" name="site_name" value="{{index .Site "site_name"}}">
+      </div>
+      <div class="form-group">
+        <label>品牌简称</label>
+        <input class="form-control" name="site_short_name" value="{{index .Site "site_short_name"}}">
+      </div>
+      <div class="form-group full">
+        <label>品牌口号 / 简介</label>
+        <input class="form-control" name="site_slogan" value="{{index .Site "site_slogan"}}">
+      </div>
+      <div class="form-group">
+        <label>网站 Logo</label>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <input class="form-control" id="logoInp" name="site_logo" value="{{index .Site "site_logo"}}">
+          <button type="button" class="btn btn-outline" onclick="uploadTo('logoInp','logoPrev')">上传</button>
+        </div>
+        <div style="padding:10px;border:1px solid var(--line);border-radius:8px;background:#FAFAFB;display:inline-block;">
+          <img id="logoPrev" src="{{index .Site "site_logo"}}" alt="Logo预览" style="height:40px;object-fit:contain;display:block;">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>正式访问域名（用于 Sitemap / Canonical）</label>
+        <input class="form-control" name="site_url" value="{{index .Site "site_url"}}" placeholder="https://www.example.com">
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 2: SEO -->
+  <div class="panel" data-spanel="seo" style="display:none;">
+    <div class="panel-head">
+      <h2>首页 SEO 搜索引擎配置</h2>
+      <a class="btn btn-outline btn-sm" href="/sitemap.xml" target="_blank">查看 Sitemap.xml ↗</a>
+    </div>
+    <div class="form-group">
+      <label>首页 SEO 标题（Title，建议 30 字以内）</label>
+      <input class="form-control" name="seo_title" value="{{index .Site "seo_title"}}">
+    </div>
+    <div class="form-group">
+      <label>首页 SEO 关键词（Keywords，英文逗号分隔）</label>
+      <input class="form-control" name="seo_keywords" value="{{index .Site "seo_keywords"}}">
+    </div>
+    <div class="form-group">
+      <label>首页 SEO 描述（Description，建议 80~160 字）</label>
+      <textarea class="form-control" name="seo_description" rows="4">{{index .Site "seo_description"}}</textarea>
+    </div>
+  </div>
+
+  <div class="panel" id="baidu" data-spanel="seo" style="display:none;">
+    <div class="panel-head"><h2>百度普通收录</h2><a href="https://ziyuan.baidu.com/linksubmit/index" target="_blank" rel="noopener">获取本站 API 地址 ↗</a></div>
+    <p>{{if .BaiduReady}}已配置。新发布或更新的文章将自动推送。{{else}}尚未配置。启用后，新发布或更新的文章将自动推送。{{end}}</p>
+    <label for="baidu-api">普通收录 API 提交地址（包含本站 token）</label>
+    <input id="baidu-api" class="form-control" type="password" autocomplete="new-password" form="baiduForm" name="endpoint">
+    <p><label><input type="checkbox" form="baiduForm" name="allow_http" value="1"> 若百度提供 HTTP 地址，我同意通过该接口明文发送本站推送令牌。</label></p>
+    <button form="baiduForm" class="btn btn-primary" type="submit">保存并启用推送</button>
+    {{if .BaiduReady}}<button form="baiduForm" class="btn btn-outline" name="disable" value="1">停用并清除令牌</button>{{end}}
+  </div>
+
+  <!-- Tab 3: Contact -->
+  <div class="panel" data-spanel="contact" style="display:none;">
+    <div class="panel-head"><h2>联系方式与官方微信</h2></div>
+    <div class="form-grid">
+      <div class="form-group"><label>咨询热线</label><input class="form-control" name="contact_phone" value="{{index .Site "contact_phone"}}"></div>
+      <div class="form-group"><label>业务手机</label><input class="form-control" name="contact_mobile" value="{{index .Site "contact_mobile"}}"></div>
+      <div class="form-group"><label>电子邮箱</label><input class="form-control" name="contact_email" value="{{index .Site "contact_email"}}"></div>
+      <div class="form-group"><label>官方微信号</label><input class="form-control" name="wechat_id" value="{{index .Site "wechat_id"}}"></div>
+      <div class="form-group full"><label>公司地址</label><input class="form-control" name="contact_address" value="{{index .Site "contact_address"}}"></div>
+      <div class="form-group full">
+        <label>微信二维码图片</label>
+        <div style="display:flex;gap:8px;max-width:460px;margin-bottom:8px;">
+          <input class="form-control" id="qrInp" name="wechat_qr" value="{{index .Site "wechat_qr"}}">
+          <button type="button" class="btn btn-outline" onclick="uploadTo('qrInp','qrPrev')">上传</button>
+        </div>
+        {{if index .Site "wechat_qr"}}
+        <img id="qrPrev" src="{{index .Site "wechat_qr"}}" alt="二维码预览" style="width:110px;height:110px;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff;">
+        {{end}}
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 4: Legal -->
+  <div class="panel" data-spanel="legal" style="display:none;">
+    <div class="panel-head"><h2>ICP 备案与版权声明</h2></div>
+    <div class="form-grid">
+      <div class="form-group"><label>ICP 备案号</label><input class="form-control" name="icp_number" value="{{index .Site "icp_number"}}"></div>
+      <div class="form-group"><label>版权声明文字</label><input class="form-control" name="copyright" value="{{index .Site "copyright"}}"></div>
+      <div class="form-group"><label>公安联网备案文字（如有）</label><input class="form-control" name="police_record" value="{{index .Site "police_record"}}"></div>
+      <div class="form-group"><label>公安备案查询编号（纯数字）</label><input class="form-control" name="police_record_code" value="{{index .Site "police_record_code"}}"></div>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 20px;">
+    <span style="font-size:12.5px;color:var(--muted);">提示：切换上方标签不会丢失已编辑内容，统一点击右侧保存即可。</span>
+    <button type="submit" class="btn btn-primary" style="padding:10px 28px;">保存全部站点设置</button>
+  </div>
+</form>
+
+<form id="baiduForm" method="post" action="{{adminPath}}/baidu-config"><input type="hidden" name="csrf_token" value="{{.CSRF}}"></form>
+<input type="file" id="setUp" accept="image/*" style="display:none;">
+<script>
+document.querySelectorAll('[data-stab]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const t = btn.getAttribute('data-stab');
+    document.querySelectorAll('[data-stab]').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('[data-spanel]').forEach(p => p.style.display = p.getAttribute('data-spanel') === t ? '' : 'none');
+  });
+});
+
+let targetInp = '', targetImg = '';
+function uploadTo(inpId, imgId) {
+  targetInp = inpId; targetImg = imgId;
+  const i = document.getElementById('setUp'); i.value = ''; i.click();
+}
+if(location.hash === '#baidu') document.querySelector('[data-stab=seo]').click();
+document.getElementById('setUp').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const fd = new FormData(); fd.append('file', f);
+  const res = await fetch('{{adminPath}}/upload', { method:'POST', headers:{'X-CSRF-Token':'{{.CSRF}}'}, body:fd });
+  const d = await res.json();
+  if (d.ok) {
+    document.getElementById(targetInp).value = d.url;
+    const img = document.getElementById(targetImg);
+    if (img) img.src = d.url;
+  } else alert(d.message);
+});
+</script>
+{{end}}
